@@ -86,15 +86,15 @@ button.dng{background:var(--card);color:var(--err);border:1px solid var(--line);
 .sheet h3{margin:0 0 6px}
 .hide{display:none!important}
 
-.brand{background:var(--bar);color:#fff6e6;text-align:center;padding:10px 12px;position:relative;display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px}
-.brand .lg{display:flex;align-items:center;gap:8px;flex-direction:row}
-.brand .lg svg{width:30px;height:30px}.brand .lg b{font-size:20px}.brand .lg small{display:none}
-.brand.big{flex-direction:column;padding:14px 12px 16px;gap:2px}.brand.big .lg{flex-direction:column;gap:4px}.brand.big .lg svg{width:64px;height:64px}.brand.big .lg b{font-size:30px;line-height:1.1}.brand.big .lg small{display:block;font-size:12px;color:#e3d2b4}
-.mb{position:absolute;top:6px;right:10px;width:40px;height:40px;border-radius:12px;background:rgba(255,246,230,.14);border:0;display:flex;flex-direction:column;gap:5px;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.brand{background:linear-gradient(180deg,#654231,#5b3a29);color:#fff6e6;position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:center;height:50px;border-bottom:2px solid #8aa17f}
+.brand .lg{display:flex;align-items:center;gap:8px}
+.brand .lg svg{width:30px;height:30px;flex:none}.brand .lg b{font-size:19px;font-weight:700;letter-spacing:.2px}.brand .lg small{display:none}
+.brand.big{height:50px}.brand.big .lg svg{width:30px;height:30px}.brand.big .lg b{font-size:19px}.brand.big .lg small{display:none}
+.mb{position:absolute;top:5px;right:10px;width:40px;height:40px;border-radius:10px;background:transparent;border:0;display:flex;flex-direction:column;gap:5px;align-items:center;justify-content:center;cursor:pointer;padding:0}
 .mb i{display:block;width:18px;height:2px;background:#fff6e6;border-radius:2px}
-.ft{margin-top:24px;background:#efe4cc;border-top:1px solid var(--line);text-align:center;padding:16px 12px 20px;color:var(--ink)}
-.ft .fl{display:flex;justify-content:center;align-items:center;gap:8px;font-weight:700;font-size:16px}.ft .fl svg{width:26px;height:26px}
-.ft p{margin:6px 0 0;font-size:12px;color:var(--muted)}
+.ft{margin-top:22px;border-top:1px solid var(--line);text-align:center;padding:11px 12px 12px;color:var(--muted);font-size:11.5px;line-height:1.6;direction:ltr;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;letter-spacing:.2px}
+.ft a{color:var(--ink);font-weight:600;text-decoration:none;border-bottom:1px solid var(--line)}
+.ft .sp{margin:0 6px;color:var(--line)}
 .ov{position:fixed;inset:0;background:rgba(40,25,18,.45);z-index:40;display:none}.ov.show{display:block}
 .dr{position:fixed;top:0;bottom:0;right:0;width:300px;max-width:86vw;background:var(--bg);box-shadow:-4px 0 18px rgba(0,0,0,.25);z-index:41;transform:translateX(105%);transition:transform .2s;display:flex;flex-direction:column;overflow:auto}
 .dr.show{transform:none}
@@ -129,7 +129,7 @@ button.dng{background:var(--card);color:var(--err);border:1px solid var(--line);
  <div id="ol"></div>
 </div>
 </main>
-<footer class="ft"><div class="fl"><svg><use href="#lgo"/></svg>تطلب إيه</div><p>اطلب بسهولة · أكّد استلامك · وراجع طلباتك</p><p>© 2026 تطلب إيه</p></footer>
+<footer class="ft"><span>Made with all 💕 by <a href="https://baselgehad.github.io/">Bassel Gehad</a></span><span class="sp">|</span><span>© 2026. All rights reserved.</span></footer>
 <div class="ov" id="ov"></div>
 <aside class="dr" id="dr"><div class="dh"><svg><use href="#lgo"/></svg>تطلب إيه<span class="x" id="dx">×</span></div><div class="db"><h3>بياناتك</h3>
   <label for="nm">الاسم</label><input id="nm" type="text" autocomplete="name">
