@@ -366,7 +366,7 @@ function pplTxt(n){return n==1?'شخص واحد':n==2?'شخصان':n<=10?n+' أ�
 function gopen(o){$('gp').classList.toggle('show',o);$('ov').classList.toggle('show',o);if(o)loadGroups(true)}
 function drawGroups(G){var n=0,h='';
   G.forEach(function(g){n+=g.people.length;var rid=Object.keys(R).filter(function(k){return R[k].name==g.restaurant})[0];
-   h+='<div class="gg"><div class="ggh"><div><b>'+esc(g.restaurant)+'</b><small>'+pplTxt(g.people.length)+'</small></div>'+(rid?'<button class="gj" data-g="'+rid+'">انضم</button>':'')+'</div>';
+   h+='<div class="gg"><div class="ggh"><div><b>'+esc(g.restaurant)+'</b><small>'+pplTxt(g.people.length)+'</small></div>'+(rid?'<button class="gj" data-g="'+rid+'">'+(g.people.some(function(p){return p.mine})?'تعديل طلبي':'انضم')+'</button>':'')+'</div>';
    g.people.forEach(function(p){h+='<div class="gr">'+esc(p.name)+(p.mine?'<span class="me2">أنت</span>':'')+'</div>'});h+='</div>'});
   $('gl').innerHTML=h||'<div class="note">لا توجد طلبات الآن.</div>';
   $('gc').textContent=n;$('gc').classList.toggle('hide',!n)}
