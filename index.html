@@ -85,18 +85,34 @@ button.dng{background:var(--card);color:var(--err);border:1px solid var(--line);
 .sheet{background:var(--card);width:100%;max-width:640px;max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
 .sheet h3{margin:0 0 6px}
 .hide{display:none!important}
+
+.brand{background:var(--bar);color:#fff6e6;text-align:center;padding:10px 12px;position:relative;display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px}
+.brand .lg{display:flex;align-items:center;gap:8px;flex-direction:row}
+.brand .lg svg{width:30px;height:30px}.brand .lg b{font-size:20px}.brand .lg small{display:none}
+.brand.big{flex-direction:column;padding:14px 12px 16px;gap:2px}.brand.big .lg{flex-direction:column;gap:4px}.brand.big .lg svg{width:64px;height:64px}.brand.big .lg b{font-size:30px;line-height:1.1}.brand.big .lg small{display:block;font-size:12px;color:#e3d2b4}
+.mb{position:absolute;top:6px;right:10px;width:40px;height:40px;border-radius:12px;background:rgba(255,246,230,.14);border:0;display:flex;flex-direction:column;gap:5px;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.mb i{display:block;width:18px;height:2px;background:#fff6e6;border-radius:2px}
+.ft{margin-top:24px;background:#efe4cc;border-top:1px solid var(--line);text-align:center;padding:16px 12px 20px;color:var(--ink)}
+.ft .fl{display:flex;justify-content:center;align-items:center;gap:8px;font-weight:700;font-size:16px}.ft .fl svg{width:26px;height:26px}
+.ft p{margin:6px 0 0;font-size:12px;color:var(--muted)}
+.ov{position:fixed;inset:0;background:rgba(40,25,18,.45);z-index:40;display:none}.ov.show{display:block}
+.dr{position:fixed;top:0;bottom:0;right:0;width:300px;max-width:86vw;background:var(--bg);box-shadow:-4px 0 18px rgba(0,0,0,.25);z-index:41;transform:translateX(105%);transition:transform .2s;display:flex;flex-direction:column;overflow:auto}
+.dr.show{transform:none}
+.dh{background:var(--bar);color:#fff6e6;padding:16px;display:flex;align-items:center;gap:10px;font-size:18px;font-weight:700}.dh svg{width:34px;height:34px}.dh .x{margin-inline-start:auto;font-size:26px;cursor:pointer;padding:0 6px}
+.db{padding:14px}.db h3{margin:0 0 4px}
+.dl{padding:13px 4px;border-bottom:1px solid var(--line);font-size:16px;cursor:pointer}
+.btn2{display:block;width:100%;background:var(--g);color:#fff;border:0;border-radius:12px;padding:12px;font:inherit;font-weight:700;margin-top:12px;cursor:pointer}
+.wel{position:fixed;inset:0;background:var(--bg);z-index:60;display:none;flex-direction:column;overflow:auto}.wel.show{display:flex}
+.wel .wb{padding:16px;max-width:640px;width:100%;margin:0 auto}
 </style>
 </head>
 <body>
-<header id="hd"></header>
+<svg width="0" height="0" style="position:absolute"><defs><symbol id="lgo" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#8aa17f" stroke="#fff6e6" stroke-width="2.5"/><g fill="#fff6e6"><path d="M16 29c0-9 7-14 16-14s16 5 16 14z"/><rect x="15" y="31" width="34" height="4" rx="2"/><path d="M15 38h34v1c0 4-3 7-7 7H22c-4 0-7-3-7-7z"/></g><g fill="#5b3a29"><ellipse cx="25" cy="21" rx="1.6" ry="1"/><ellipse cx="32" cy="19" rx="1.6" ry="1"/><ellipse cx="39" cy="21" rx="1.6" ry="1"/></g><path d="M16 35.5c4 2 6-2 10 0s6-2 10 0 6-2 12 0" fill="none" stroke="#b08968" stroke-width="2"/></symbol></defs></svg>
+<div class="brand big" id="brand"><button class="mb" id="mb" aria-label="القائمة"><i></i><i></i><i></i></button><div class="lg"><svg><use href="#lgo"/></svg><b>تطلب إيه</b><small>اطلب من مطاعمك المفضلة</small></div></div>
+<header id="hd" class="hide"></header>
 <main>
 <div id="v-home">
  <div class="card rc" id="myo" onclick="go('orders')"><div class="ic b">ط</div><div><h3>طلباتي</h3><p id="myop">طلبك الجديد وطلباتك القديمة</p></div><span class="tag" id="myot"></span></div>
- <div class="card"><h2>بياناتك</h2>
-  <label for="nm">الاسم</label><input id="nm" type="text" autocomplete="name">
-  <label for="ph">رقم الموبايل</label><input id="ph" type="tel" inputmode="tel" autocomplete="tel">
-  <div class="note">رقمك هو ما يربط طلباتك بك. اكتبه نفسه في كل مرة.</div>
- </div>
  <div class="card" style="padding:10px"><input id="rq" type="search" placeholder="ابحث باسم المطعم أو الصنف"></div>
  <div id="rl"></div>
 </div>
@@ -113,6 +129,18 @@ button.dng{background:var(--card);color:var(--err);border:1px solid var(--line);
  <div id="ol"></div>
 </div>
 </main>
+<footer class="ft"><div class="fl"><svg><use href="#lgo"/></svg>تطلب إيه</div><p>اطلب بسهولة · أكّد استلامك · وراجع طلباتك</p><p>© 2026 تطلب إيه</p></footer>
+<div class="ov" id="ov"></div>
+<aside class="dr" id="dr"><div class="dh"><svg><use href="#lgo"/></svg>تطلب إيه<span class="x" id="dx">×</span></div><div class="db"><h3>بياناتك</h3>
+  <label for="nm">الاسم</label><input id="nm" type="text" autocomplete="name">
+  <label for="ph">رقم الموبايل</label><input id="ph" type="tel" inputmode="tel" autocomplete="tel">
+  <div class="note">رقمك هو ما يربط طلباتك بك.</div>
+  <button class="btn2" id="dsave">حفظ</button><div class="status" id="dst"></div>
+  <div style="margin-top:16px"><div class="dl" id="dl1">طلباتي</div><div class="dl" id="dl2">المطاعم</div></div></div></aside>
+<div class="wel" id="wel"><div class="brand big"><div class="lg"><svg><use href="#lgo"/></svg><b>تطلب إيه</b><small>اطلب من مطاعمك المفضلة</small></div></div><div class="wb"><div class="card"><h3 style="margin:0 0 4px">أهلًا بك</h3><div class="note" style="margin:0 0 6px">سجّل اسمك ورقمك مرة واحدة فقط</div>
+  <label for="wn">الاسم</label><input id="wn" type="text" autocomplete="name">
+  <label for="wp">رقم الموبايل</label><input id="wp" type="tel" inputmode="tel" autocomplete="tel">
+  <button class="btn2" id="wgo">ابدأ</button><div class="status" id="wst"></div></div></div></div>
 <div class="bar hide" id="bar"><div class="t"><small id="cnt">لم تختر شيئًا</small><b id="tot">0 جنيه</b></div><button class="main" id="gob" disabled>أرسل الطلب</button></div>
 <div class="modal" id="md"><div class="sheet" id="sh"></div></div>
 <script>
@@ -135,7 +163,7 @@ function api(method,body,qs){
 function phone(){return normPhone($('ph').value)}
 function ident(){ls('rest.nm',$('nm').value);ls('rest.ph',$('ph').value)}
 /* ---------- views ---------- */
-function show(v){['home','rest','orders'].forEach(function(x){$('v-'+x).classList.toggle('hide',x!=v)});$('bar').classList.toggle('hide',v!='rest')}
+function show(v){$('hd').classList.toggle('hide',v=='home');$('brand').classList.toggle('big',v=='home');['home','rest','orders'].forEach(function(x){$('v-'+x).classList.toggle('hide',x!=v)});$('bar').classList.toggle('hide',v!='rest')}
 function head(t,p,back){$('hd').innerHTML=(back?'<span class="back" id="bk">‹ '+esc(back)+'</span><br>':'')+'<h1>'+esc(t)+'</h1>'+(p?'<p>'+esc(p)+'</p>':'');if(back)$('bk').onclick=function(){go(back=='المطاعم'?'home':'orders')}}
 function go(v,rid){
  if(v=='home'&&OPEN){location.href='../';return}
@@ -234,7 +262,7 @@ $('nm').addEventListener('input',ident);$('ph').addEventListener('input',ident);
 /* ---------- send ---------- */
 $('gob').addEventListener('click',function(){
  var name=$('nm').value.trim(),ph=phone(),L=lines();
- if(!name||ph.length<10||ph.length>13){status(!name?'اكتب اسمك في الصفحة الرئيسية.':'اكتب رقم موبايل صحيحًا في الصفحة الرئيسية.',true);var b=$('bk');window.scrollTo(0,0);return}
+ if(!name||ph.length<10||ph.length>13){status(!name?'سجّل اسمك من القائمة الجانبية.':'اكتب رقم موبايل صحيحًا من القائمة الجانبية.',true);var b=$('bk');window.scrollTo(0,0);return}
  if(!L.length)return;
  var total=0;L.forEach(function(l){total+=l.p*l.q});
  var payload={a:'save',id:editId||'',restaurant:R[cur].name,name:name,phone:ph,total:total,note:$('os').value.trim(),items:L.map(function(l){return{k:l.k,q:l.q,n:l.name,c:l.cat,p:l.p}})};
@@ -274,7 +302,7 @@ function drawOrders(){
  $('tb1').className=tab==1?'on':'';$('tb2').className=tab==2?'on':'';
  var P=orders.filter(function(o){return o.status=='قيد الطلب'}),D=orders.filter(function(o){return o.status!='قيد الطلب'});
  var h='';
- if(phone().length<10)h='<div class="warn">اكتب رقم موبايلك في الصفحة الرئيسية لتظهر طلباتك.</div>';
+ if(phone().length<10)h='<div class="warn">سجّل رقم موبايلك من القائمة الجانبية لتظهر طلباتك.</div>';
  else if(tab==1){
   h+=P.length?P.map(ordHTML).join(''):'<div class="empty">لا يوجد طلب قيد الطلب</div>';
   h+='<div class="warn">يمكنك الطلب من أي مطعم في أي وقت، حتى في نفس اليوم. الطلب قيد الطلب لا يُستبدل إلا بعد تأكيد استلامه أو تعديلك له.</div><div class="btns"><button class="main" onclick="go(\'home\')">＋ ابدأ طلبًا جديدًا من مطعم</button></div>';
@@ -301,6 +329,14 @@ $('nm').value=ls('rest.nm')||ls('salsa.nm')||'';$('ph').value=ls('rest.ph')||ls(
 var start=OPEN||(location.hash||'').slice(1);
 if(start&&R[start]&&R[start].menu)openRest(start);else go('home');
 if(phone().length>=10)loadOrders(false).then(function(){updTag();if(cur)refresh()});
+
+function dopen(o){$('dr').classList.toggle('show',o);$('ov').classList.toggle('show',o)}
+$('mb').onclick=function(){dopen(true)};$('dx').onclick=$('ov').onclick=function(){dopen(false)};
+$('dl1').onclick=function(){dopen(false);go('orders')};$('dl2').onclick=function(){dopen(false);go('home')};
+$('dsave').onclick=function(){var s=$('dst');if(!$('nm').value.trim()||phone().length<10||phone().length>13){s.textContent='اكتب الاسم ورقم موبايل صحيحًا.';s.className='status show err';return}ident();s.textContent='تم الحفظ.';s.className='status show';setTimeout(function(){dopen(false);s.className='status'},700);loadedFor='';if(!$('v-orders').classList.contains('hide'))go('orders')};
+function needReg(){return !($('nm').value.trim()&&phone().length>=10&&phone().length<=13)}
+$('wgo').onclick=function(){var s=$('wst'),n=$('wn').value.trim(),p=normPhone($('wp').value);if(!n||p.length<10||p.length>13){s.textContent='اكتب الاسم ورقم موبايل صحيحًا.';s.className='status show err';return}$('nm').value=n;$('ph').value=p;ident();$('wel').classList.remove('show');if(phone().length>=10)loadOrders(false).then(function(){updTag();if(cur)refresh()})};
+if(needReg())$('wel').classList.add('show');
 </script>
 </body>
 </html>
