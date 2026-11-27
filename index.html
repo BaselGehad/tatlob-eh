@@ -209,7 +209,7 @@ function drawList(){
   n++;
   var soon=!r.menu;
   h+='<div class="card'+(q&&items.length?'':'')+'"><div class="rc'+(soon?' soon':'')+'" '+(soon?'':'data-r="'+r.id+'"')+'>'+(r.logo?'<div class="ic im"><img src="'+r.logo+'" alt=""></div>':'<div class="ic'+(soon?' b':'')+'">'+esc(r.name.charAt(0))+'</div>')+'<div><h3>'+hl(r.name,nameHit?q:[])+'</h3><p>'+esc(r.sub)+'</p></div><span class="tag'+(soon?' o':'')+'">'+(soon?'قريبًا':r.count+' صنفًا')+'</span></div>';
-  if(q.length&&items.length){h+='<div style="margin-top:8px">';var tot=items.length;if(!nameHit||tot<=8)items=items.slice(0,8);else items=[];items.forEach(function(m){var p=m.x.p.filter(function(z){return z!=null});h+='<div class="hi" data-r="'+r.id+'"><span>'+hl(m.x.n,q)+'<small style="color:var(--muted);font-size:12px"> · '+esc(m.c.t)+'</small></span><span>'+(p.length?p[0]+(p.length>1?'+':''):'—')+'</span></div>'});if(tot>items.length&&items.length)h+='<div class="hit" style="margin:4px 0 0">+ '+(tot-items.length)+' أخرى داخل المطعم</div>';h+='</div>'}
+  if(q.length&&items.length){h+='<div style="margin-top:8px">';items.forEach(function(m){var p=m.x.p.filter(function(z){return z!=null});h+='<div class="hi" data-r="'+r.id+'"><span>'+hl(m.x.n,q)+'<small style="color:var(--muted);font-size:12px"> · '+esc(m.c.t)+'</small></span><span>'+(p.length?p[0]+(p.length>1?'+':''):'—')+'</span></div>'});h+='</div>'}
   h+='</div>';
  });
  if(q.length)h='<div class="hit">'+(n?n+' من المطاعم':'لا توجد نتائج')+' لـ "'+esc(raw)+'"</div>'+h;
