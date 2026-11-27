@@ -387,17 +387,19 @@ function drawGroups(G){var n=0,h='';
    g.people.forEach(function(p){h+='<div class="gr">'+esc(p.name)+(p.mine?'<span class="me2">أنت</span>':'')+'</div>'});h+='</div>'});
   $('gl').innerHTML=h||'<div class="note">لا توجد طلبات الآن.</div>';
   $('gc').textContent=n;$('gc').classList.toggle('hide',!n)}
-function loadGroups(show){
+function loadGroups(show,quiet){
  var u=API+'?group=1&phone='+encodeURIComponent(phone()),got=false;
- try{var c=JSON.parse(ls('rest.grp')||'null');if(c&&c.length){drawGroups(c);got=true}}catch(e){}
- if(show&&!got)$('gl').innerHTML='<div class="note">جارٍ التحميل...</div>';
+ if(!quiet)try{var c=JSON.parse(ls('rest.grp')||'null');if(c&&c.length){drawGroups(c);got=true}}catch(e){}
+ if(show&&!got&&!quiet)$('gl').innerHTML='<div class="note">جارٍ التحميل...</div>';
  var ctl=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ctl)ctl.abort()},15000);
  return fetch(u,ctl?{signal:ctl.signal}:{}).then(function(r){return r.json()}).then(function(d){
-  clearTimeout(tm);if(!d||!d.ok)throw 0;var G=d.groups||[];ls('rest.grp',JSON.stringify(G));drawGroups(G)}).catch(function(){clearTimeout(tm);if(show&&!got)$('gl').innerHTML='<div class="note">تعذّر التحميل. أعد المحاولة بعد قليل.</div>'})}
+  clearTimeout(tm);if(!d||!d.ok)throw 0;var G=d.groups||[],j=JSON.stringify(G);ls('rest.grp',j);if(j!==window.__gj){window.__gj=j;drawGroups(G)}}).catch(function(){clearTimeout(tm);if(show&&!got)$('gl').innerHTML='<div class="note">تعذّر التحميل. أعد المحاولة بعد قليل.</div>'})}
 $('gb').onclick=function(){gopen(true)};$('gx').onclick=function(){gopen(false)};
 $('ov').addEventListener('click',function(){gopen(false)});
 $('gl').addEventListener('click',function(e){var b=e.target.closest('[data-g]');if(b){gopen(false);ident();go('rest',b.dataset.g)}});
 loadGroups(false);
+var gBusy=false;function gPoll(){if(document.hidden||gBusy)return;gBusy=true;loadGroups(false,true).then(function(){gBusy=false},function(){gBusy=false})}
+setInterval(gPoll,5000);document.addEventListener('visibilitychange',function(){if(!document.hidden)gPoll()});
 
 $('pnl').onclick=function(){$('mb').click();document.querySelectorAll('.mi').forEach(function(x){x.classList.remove('open')});$('mi2').classList.add('open');setTimeout(function(){var e=$('sgt');if(e){e.scrollIntoView({block:'center'});e.focus()}},350)};
 $('sgb').onclick=function(){var s=$('sgs'),x=$('sgt').value.trim();if(!x){s.textContent='اكتب اقتراحك أولًا.';s.className='status show err';return}
