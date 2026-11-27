@@ -252,7 +252,7 @@ function refresh(){
  var cc={};L.forEach(function(l){var ci=l.k.split('|')[0].split('.')[0];cc[ci]=(cc[ci]||0)+l.q});
  R[cur].menu.forEach(function(c,ci){var e=$('cc'+ci);if(e){e.textContent=cc[ci]||'';e.classList.toggle('on',!!cc[ci])}});
  var eb=$('editb');
- if(editId){eb.className='card';eb.innerHTML='<b>عندك طلب قيد الطلب من هذا المطعم</b><div class="note" style="margin-top:4px">تقدر تعدله من هنا، وزر "تعديل الطلب" يتفعّل عند أي تغيير.</div><div class="btns"><button class="sec" id="ce">تراجع عن التغييرات</button></div>';$('ce').onclick=function(){var o=orders.filter(function(x){return x.id==editId})[0];if(o)enterEdit(o);else{editId=null;sel={};$('os').value=''}saveSel();refresh()}}
+ if(editId){eb.className='card';eb.innerHTML='<b>عندك طلب قيد الطلب من هذا المطعم</b><div class="note" style="margin-top:4px">تقدر تعدله من هنا، وزر "تعديل الطلب" يتفعّل عند أي تغيير.</div>';}
  else if(pend){eb.className='card';eb.innerHTML='<div class="warn" style="margin:0">لديك طلب قيد الطلب من '+esc(R[cur].name)+'. أكّد استلامه أو عدّله أو ألغه قبل طلب جديد من نفس المطعم.</div><div class="btns"><button class="main" id="gpo">افتح طلباتي</button></div>';$('gpo').onclick=function(){go('orders')}}
  else eb.className='card hide';
  saveSel();
@@ -297,6 +297,7 @@ $('gob').addEventListener('click',function(){
   var rid=cur;sel={};$('os').value='';editId=null;ls('rest.sel.'+rid,null);
   $('sh').innerHTML='<h3>'+(was?'تم تحديث طلبك':'تم حفظ طلبك')+'</h3><div style="color:var(--muted)">'+esc(R[rid].name)+' · حالته قيد الطلب</div><div class="note">بعد ما يصلك الطلب افتح "طلباتي" واضغط "تم استلام الطلب" لينتقل إلى طلباتك القديمة.</div><div class="btns"><button class="main" id="gor">طلباتي</button></div>';
   $('md').classList.add('show');$('gor').onclick=function(){$('md').classList.remove('show');go('orders')};
+  $('gob').textContent='تعديل الطلب';loadOrders(false).then(function(){var p=pendingOf(rid);if(p&&cur==rid){enterEdit(p);saveSel()}refresh()});
  }).catch(function(e){
   status(e.message=='pending'?'لديك طلب قيد الطلب من هذا المطعم. أكّد استلامه أو ألغه أولًا.':'لم يتم الحفظ. تحقق من الاتصال وأعد المحاولة.',true);window.scrollTo(0,0);
   loadOrders(false).then(refresh);refresh();
