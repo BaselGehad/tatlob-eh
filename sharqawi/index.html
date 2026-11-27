@@ -363,7 +363,7 @@ $('ol').addEventListener('click',function(e){
  b.disabled=true;
  api('POST',{a:act=='rcv'?'receive':'cancel',id:id,phone:phone()}).then(function(r){
   if(!r||!r.ok)throw 0;return loadOrders(true);
- }).then(function(){if(act=='rcv'){tab=2;drawOrders();ost('تم تأكيد الاستلام. انتقل الطلب إلى طلباتك القديمة.')}else ost('تم إلغاء الطلب.')}).catch(function(){b.disabled=false;ost('لم يتم التنفيذ. حاول مرة أخرى.',true)});
+ }).then(function(){try{loadGroups(false)}catch(e){}if(act=='rcv'){tab=2;drawOrders();ost('تم تأكيد الاستلام. انتقل الطلب إلى طلباتك القديمة.')}else ost('تم إلغاء الطلب.')}).catch(function(){b.disabled=false;ost('لم يتم التنفيذ. حاول مرة أخرى.',true)});
 });
 /* ---------- boot ---------- */
 $('nm').value=ls('rest.nm')||ls('salsa.nm')||'';$('ph').value=ls('rest.ph')||ls('salsa.ph')||'';
