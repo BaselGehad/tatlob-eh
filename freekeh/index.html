@@ -252,7 +252,7 @@ function refresh(){
  var cc={};L.forEach(function(l){var ci=l.k.split('|')[0].split('.')[0];cc[ci]=(cc[ci]||0)+l.q});
  R[cur].menu.forEach(function(c,ci){var e=$('cc'+ci);if(e){e.textContent=cc[ci]||'';e.classList.toggle('on',!!cc[ci])}});
  var eb=$('editb');
- if(editId){eb.className='card';eb.innerHTML='<b>عندك طلب قيد الطلب من هذا المطعم</b><div class="note" style="margin-top:4px">تقدر تعدله من هنا، وزر "تعديل الطلب" يتفعّل عند أي تغيير.</div>';}
+ if(editId){eb.className='card';eb.innerHTML='<b>عندك طلب قيد الطلب من هذا المطعم</b><div class="note" style="margin-top:4px">غيّر الأصناف ثم اضغط «تعديل الطلب» لحفظ التعديل على طلبك الحالي، ومش هيتعمل طلب جديد.</div>';}
  else if(pend){eb.className='card';eb.innerHTML='<div class="warn" style="margin:0">لديك طلب قيد الطلب من '+esc(R[cur].name)+'. أكّد استلامه أو عدّله أو ألغه قبل طلب جديد من نفس المطعم.</div><div class="btns"><button class="main" id="gpo">افتح طلباتي</button></div>';$('gpo').onclick=function(){go('orders')}}
  else eb.className='card hide';
  saveSel();
