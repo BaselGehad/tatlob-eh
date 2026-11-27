@@ -67,6 +67,8 @@ mark{background:var(--ok);color:inherit;border-radius:4px}
 .v>span:not(.q){order:-1;margin-inline-start:10px}
 .v>b{margin-inline-start:auto}
 .v.on .q{display:inline-flex}
+.ad{order:-2;display:inline-flex;align-items:center;background:var(--g);color:#fff;border-radius:10px;height:40px;padding:0 16px;font-weight:700;font-size:16px}
+.v.on .ad{display:none}
 .q span{display:inline-flex;width:40px;height:40px;align-items:center;justify-content:center;border-radius:10px;background:var(--g);color:#fff;font-weight:700;font-size:22px;line-height:1;user-select:none;-webkit-tap-highlight-color:transparent}
 .q span[data-d="-1"]{background:#fff;color:var(--ink);border:1.5px solid var(--ink)}
 .q em{font-style:normal;min-width:26px;text-align:center;font-weight:700;font-size:17px}
@@ -210,7 +212,7 @@ function render(r){
    x.p.forEach(function(p,vi){
     var lab=c.s[vi];
     if(p==null){h+='<div class="v off">'+(lab?esc(lab)+' ':'')+'—</div>';return}
-    h+='<div class="v" data-k="'+x.id+'|'+vi+'" role="button" tabindex="0">'+(lab?'<span>'+esc(lab)+'</span>':'')+'<b>'+p+'</b><span class="q"><span data-d="-1">−</span><em>1</em><span data-d="1">+</span></span></div>';
+    h+='<div class="v" data-k="'+x.id+'|'+vi+'" role="button" tabindex="0">'+(lab?'<span>'+esc(lab)+'</span>':'')+'<b>'+p+'</b><span class="ad">＋ اضافة</span><span class="q"><span data-d="-1">−</span><em>1</em><span data-d="1">+</span></span></div>';
    });
    h+='</div></div>';
   });
