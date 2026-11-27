@@ -253,7 +253,7 @@ function refresh(){
  R[cur].menu.forEach(function(c,ci){var e=$('cc'+ci);if(e){e.textContent=cc[ci]||'';e.classList.toggle('on',!!cc[ci])}});
  var eb=$('editb');
  if(editId){eb.className='card';eb.innerHTML='<b>عندك طلب قيد الطلب من هذا المطعم</b><div class="note" style="margin-top:4px">تقدر تعدله من هنا، وزر "تعديل الطلب" يتفعّل عند أي تغيير.</div><div class="btns"><button class="sec" id="ce">تراجع عن التغييرات</button></div>';$('ce').onclick=function(){var o=orders.filter(function(x){return x.id==editId})[0];if(o)enterEdit(o);else{editId=null;sel={};$('os').value=''}saveSel();refresh()}}
- else if(pend){eb.className='card';eb.innerHTML='<div class="warn" style="margin:0">لديك طلب قيد الطلب من '+esc(R[cur].name)+'. أكّد استلامه أو عدّله أو ألغه قبل طلب جديد من نفس المطعم.</div><div class="btns"><button class="main" id="gp">افتح طلباتي</button></div>';$('gp').onclick=function(){go('orders')}}
+ else if(pend){eb.className='card';eb.innerHTML='<div class="warn" style="margin:0">لديك طلب قيد الطلب من '+esc(R[cur].name)+'. أكّد استلامه أو عدّله أو ألغه قبل طلب جديد من نفس المطعم.</div><div class="btns"><button class="main" id="gpo">افتح طلباتي</button></div>';$('gpo').onclick=function(){go('orders')}}
  else eb.className='card hide';
  saveSel();
 }
@@ -362,20 +362,24 @@ $('dsave').onclick=function(){var s=$('dst');if(!$('nm').value.trim()||phone().l
 
 /* ---------- group orders (view only) ---------- */
 function pplTxt(n){return n==1?'شخص واحد':n==2?'شخصان':n<=10?n+' أشخاص':n+' شخصًا'}
-function gopen(o){$('gp').classList.toggle('show',o);$('ov').classList.toggle('show',o);if(o)loadGroups()}
-function loadGroups(){
- var u=API+'?group=1&phone='+encodeURIComponent(phone());
- return fetch(u).then(function(r){return r.json()}).then(function(d){
-  if(!d||!d.ok)throw 0;var G=d.groups||[],n=0,h='';
+function gopen(o){$('gp').classList.toggle('show',o);$('ov').classList.toggle('show',o);if(o)loadGroups(true)}
+function drawGroups(G){var n=0,h='';
   G.forEach(function(g){n+=g.people.length;var rid=Object.keys(R).filter(function(k){return R[k].name==g.restaurant})[0];
    h+='<div class="gg"><div class="ggh"><div><b>'+esc(g.restaurant)+'</b><small>'+pplTxt(g.people.length)+'</small></div>'+(rid?'<button class="gj" data-g="'+rid+'">انضم</button>':'')+'</div>';
    g.people.forEach(function(p){h+='<div class="gr">'+esc(p.name)+(p.mine?'<span class="me2">أنت</span>':'')+'</div>'});h+='</div>'});
   $('gl').innerHTML=h||'<div class="note">لا توجد طلبات الآن.</div>';
-  $('gc').textContent=n;$('gc').classList.toggle('hide',!n)}).catch(function(){})}
+  $('gc').textContent=n;$('gc').classList.toggle('hide',!n)}
+function loadGroups(show){
+ var u=API+'?group=1&phone='+encodeURIComponent(phone()),got=false;
+ try{var c=JSON.parse(ls('rest.grp')||'null');if(c&&c.length){drawGroups(c);got=true}}catch(e){}
+ if(show&&!got)$('gl').innerHTML='<div class="note">جارٍ التحميل...</div>';
+ var ctl=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ctl)ctl.abort()},15000);
+ return fetch(u,ctl?{signal:ctl.signal}:{}).then(function(r){return r.json()}).then(function(d){
+  clearTimeout(tm);if(!d||!d.ok)throw 0;var G=d.groups||[];ls('rest.grp',JSON.stringify(G));drawGroups(G)}).catch(function(){clearTimeout(tm);if(show&&!got)$('gl').innerHTML='<div class="note">تعذّر التحميل. أعد المحاولة بعد قليل.</div>'})}
 $('gb').onclick=function(){gopen(true)};$('gx').onclick=function(){gopen(false)};
 $('ov').addEventListener('click',function(){gopen(false)});
 $('gl').addEventListener('click',function(e){var b=e.target.closest('[data-g]');if(b){gopen(false);ident();go('rest',b.dataset.g)}});
-loadGroups();
+loadGroups(false);
 
 $('pnl').onclick=function(){$('mb').click();setTimeout(function(){var e=$('sgt');if(e){e.scrollIntoView({block:'center'});e.focus()}},350)};
 $('sgb').onclick=function(){var s=$('sgs'),x=$('sgt').value.trim();if(!x){s.textContent='اكتب اقتراحك أولًا.';s.className='status show err';return}
