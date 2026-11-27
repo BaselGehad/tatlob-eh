@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
+<meta name="color-scheme" content="light">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
@@ -81,17 +82,13 @@ button.dng{background:var(--card);color:var(--err);border:1px solid var(--line);
 .sheet{background:var(--card);width:100%;max-width:640px;max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
 .sheet h3{margin:0 0 6px}
 .hide{display:none!important}
-@media (prefers-color-scheme:dark){
-:root{--bg:#2b211c;--bg2:#3a2d26;--card:#362a24;--line:#58463c;--ink:#f6efe2;--muted:#c9b9a6;--chip:#45362e;--gt:#a9c49d;--ok:#3d4a37;--warm:#55412a;--warmt:#f0cf9c;--err:#ef8a80}
-header,.bar{background:#241b17}.bar{background:#241b17}.status.err{background:#512a27}
-input[type=text],input[type=tel],input[type=search],textarea{background:#2b211c}
-}
 </style>
 </head>
 <body>
 <header id="hd"></header>
 <main>
 <div id="v-home">
+ <div class="card rc" id="myo" onclick="go('orders')"><div class="ic b">ط</div><div><h3>طلباتي</h3><p id="myop">طلبك الجديد وطلباتك القديمة</p></div><span class="tag" id="myot"></span></div>
  <div class="card"><h2>بياناتك</h2>
   <label for="nm">الاسم</label><input id="nm" type="text" autocomplete="name">
   <label for="ph">رقم الموبايل</label><input id="ph" type="tel" inputmode="tel" autocomplete="tel">
@@ -99,7 +96,6 @@ input[type=text],input[type=tel],input[type=search],textarea{background:#2b211c}
  </div>
  <div class="card" style="padding:10px"><input id="rq" type="search" placeholder="ابحث باسم المطعم أو الصنف"></div>
  <div id="rl"></div>
- <div class="card rc" id="myo" onclick="go('orders')"><div class="ic b">ط</div><div><h3>طلباتي</h3><p id="myop">طلبك الجديد وطلباتك القديمة</p></div><span class="tag" id="myot"></span></div>
 </div>
 <div id="v-rest" class="hide">
  <div class="card hide" id="editb"></div>
@@ -155,7 +151,7 @@ function drawList(){
   n++;
   var soon=!r.menu;
   h+='<div class="card'+(q&&items.length?'':'')+'"><div class="rc'+(soon?' soon':'')+'" '+(soon?'':'data-r="'+r.id+'"')+'><div class="ic'+(soon?' b':'')+'">'+esc(r.name.charAt(0))+'</div><div><h3>'+hl(r.name,q&&nameHit?q:'')+'</h3><p>'+esc(r.sub)+'</p></div><span class="tag'+(soon?' o':'')+'">'+(soon?'قريبًا':r.count+' صنفًا')+'</span></div>';
-  if(q&&items.length){h+='<div style="margin-top:8px">';items.slice(0,6).forEach(function(m){var p=m.x.p.filter(function(z){return z!=null});h+='<div class="hi" data-r="'+r.id+'"><span>'+hl(m.x.n,q)+'</span><span>'+(p.length?p[0]+(p.length>1?'+':''):'—')+'</span></div>'});if(items.length>6)h+='<div class="hit">و'+(items.length-6)+' أصناف أخرى</div>';h+='</div>'}
+  if(q&&items.length){h+='<div style="margin-top:8px">';items.forEach(function(m){var p=m.x.p.filter(function(z){return z!=null});h+='<div class="hi" data-r="'+r.id+'"><span>'+hl(m.x.n,q)+'</span><span>'+(p.length?p[0]+(p.length>1?'+':''):'—')+'</span></div>'});h+='</div>'}
   h+='</div>';
  });
  if(q)h='<div class="hit">'+(n?n+' من المطاعم':'لا توجد نتائج')+' لـ "'+esc($('rq').value.trim())+'"</div>'+h;
