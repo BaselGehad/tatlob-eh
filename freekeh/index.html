@@ -75,7 +75,7 @@ mark{background:var(--ok);color:inherit;border-radius:4px}
 .gp .sb{font-size:12.5px;color:var(--muted);margin:0 0 10px}
 .gg{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:10px;overflow:hidden}
 .ggh{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;background:var(--ok);border-bottom:1px solid var(--line)}
-.ggh b{font-size:15px}.ggh small{display:block;color:var(--muted);font-size:12px}
+.gt{display:flex;align-items:center;gap:10px;min-width:0}.ggh .ic{width:36px;height:36px;border-radius:10px;font-size:16px}.ggh .ic.im{width:56px;height:36px;padding:2px}.ggh b{font-size:15px}.ggh small{display:block;color:var(--muted);font-size:12px}
 .gj{background:var(--g);color:#fff;border:0;border-radius:10px;padding:6px 14px;font:inherit;font-weight:700;font-size:14px;cursor:pointer}
 .gr{padding:8px 12px;border-top:1px solid var(--line);font-size:14px;display:flex;justify-content:space-between;align-items:center}.gr:first-of-type{border-top:0}
 .me2{background:var(--warm);color:var(--warmt);border-radius:8px;font-size:11px;padding:0 6px;margin:0}
@@ -375,7 +375,7 @@ function pplTxt(n){return n==1?'شخص واحد':n==2?'شخصان':n<=10?n+' أ�
 function gopen(o){$('gp').classList.toggle('show',o);$('ov').classList.toggle('show',o);if(o)loadGroups(true)}
 function drawGroups(G){var n=0,h='';
   G.forEach(function(g){n+=g.people.length;var rid=Object.keys(R).filter(function(k){return R[k].name==g.restaurant})[0];
-   h+='<div class="gg"><div class="ggh"><div><b>'+esc(g.restaurant)+'</b><small>'+pplTxt(g.people.length)+'</small></div>'+(rid?'<button class="gj" data-g="'+rid+'">'+(g.people.some(function(p){return p.mine})?'تعديل طلبي':'انضم')+'</button>':'')+'</div>';
+   var rr=rid?R[rid]:null;h+='<div class="gg"><div class="ggh"><div class="gt">'+(rr&&rr.logo?'<div class="ic im"><img src="'+rr.logo+'" alt=""></div>':'<div class="ic">'+esc(g.restaurant.charAt(0))+'</div>')+'<div><b>'+esc(g.restaurant)+'</b><small>'+pplTxt(g.people.length)+'</small></div></div>'+(rid?'<button class="gj" data-g="'+rid+'">'+(g.people.some(function(p){return p.mine})?'تعديل طلبي':'انضم')+'</button>':'')+'</div>';
    g.people.forEach(function(p){h+='<div class="gr">'+esc(p.name)+(p.mine?'<span class="me2">أنت</span>':'')+'</div>'});h+='</div>'});
   $('gl').innerHTML=h||'<div class="note">لا توجد طلبات الآن.</div>';
   $('gc').textContent=n;$('gc').classList.toggle('hide',!n)}
