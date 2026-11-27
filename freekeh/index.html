@@ -25,6 +25,7 @@ label{display:block;font-size:14px;color:var(--muted);margin:8px 0 4px}
 input[type=text],input[type=tel],input[type=search],textarea{width:100%;font:inherit;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
 textarea{resize:vertical}
 input:focus,textarea:focus{outline:2px solid var(--gl);border-color:var(--gl)}
+.pn{font-size:12.5px;color:var(--muted);text-align:center;padding:2px 10px 10px;line-height:1.7}.pn a{color:var(--brown,#5b3a29);font-weight:700;text-decoration:underline;cursor:pointer}
 .note{font-size:13px;color:var(--muted);margin-top:8px}
 .warn{margin:10px 0;font-size:14px;background:var(--warm);border-radius:12px;padding:10px 12px;color:var(--warmt)}
 .status{margin-top:10px;padding:9px 12px;border-radius:12px;background:var(--ok);color:var(--gt);font-size:14px;display:none}
@@ -135,6 +136,7 @@ header h1{display:flex;align-items:center;gap:10px}.hl{height:40px;width:auto;ba
 <div id="v-rest" class="hide">
  <div class="card hide" id="editb"></div>
  <div class="card" style="padding:10px"><input id="q" type="search" placeholder="بحث في القائمة"></div>
+ <div class="pn">قد تكون بعض الأسعار غير محدّثة. لو لاحظت خطأ، أرسل لنا القائمة الجديدة من <a id="pnl">صندوق الاقتراحات</a> في القائمة الجانبية.</div>
  <div id="menu"></div>
  <div class="card"><h2>Open Space</h2><textarea id="os" rows="3" maxlength="500" placeholder="اكتب هنا ما تريد"></textarea></div>
  <div class="status" id="st"></div>
@@ -373,6 +375,7 @@ $('ov').addEventListener('click',function(){gopen(false)});
 $('gl').addEventListener('click',function(e){var b=e.target.closest('[data-g]');if(b){gopen(false);ident();go('rest',b.dataset.g)}});
 loadGroups();
 
+$('pnl').onclick=function(){$('mb').click();setTimeout(function(){var e=$('sgt');if(e){e.scrollIntoView({block:'center'});e.focus()}},350)};
 $('sgb').onclick=function(){var s=$('sgs'),x=$('sgt').value.trim();if(!x){s.textContent='اكتب اقتراحك أولًا.';s.className='status show err';return}
  $('sgb').disabled=true;
  fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({a:'suggest',text:x,name:$('nm').value.trim(),phone:$('ph').value})}).then(function(r){return r.json()}).then(function(d){
