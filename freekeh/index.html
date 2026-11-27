@@ -338,7 +338,7 @@ function drawOrders(){
  if(phone().length<10)h='<div class="warn">سجّل رقم موبايلك من القائمة الجانبية لتظهر طلباتك.</div>';
  else if(tab==1){
   h+=P.length?P.map(ordHTML).join(''):'<div class="empty">لا يوجد طلب قيد الطلب</div>';
-  h+='<div class="warn">يمكنك الطلب من أي مطعم في أي وقت، حتى في نفس اليوم. الطلب قيد الطلب لا يُستبدل إلا بعد تأكيد استلامه أو تعديلك له.</div><div class="btns"><button class="main" onclick="go(\'home\')">＋ ابدأ طلبًا جديدًا من مطعم</button></div>';
+  h+='<div class="btns"><button class="main" onclick="go(\'home\')">＋ ابدأ طلبًا جديدًا من مطعم</button></div>';
  }else h+=D.length?D.map(ordHTML).join(''):'<div class="empty">لا توجد طلبات قديمة بعد. تظهر هنا بعد تأكيد استلامها.</div>';
  $('ol').innerHTML=h;
 }
