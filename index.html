@@ -271,6 +271,7 @@ function refresh(){
  else eb.className='card hide';
  saveSel();
 }
+function reconcile(){if(!cur||!editId||loadedFor!=phone())return;if(orders.some(function(x){return x.id==editId&&x.status=='قيد الطلب'}))return;editId=null;sel={};saveSel();var p=pendingOf(cur);if(p){enterEdit(p);saveSel()}refresh()}
 function saveSel(){ls('rest.sel.'+cur,JSON.stringify({sel:sel,edit:editId}))}
 function status(msg,err){var s=$('st');s.textContent=msg||'';s.className='status'+(msg?' show':'')+(err?' err':'')}
 function openRest(rid){
@@ -278,7 +279,7 @@ function openRest(rid){
  try{var s=JSON.parse(ls('rest.sel.'+rid)||'null');if(s){sel=s.sel||{};editId=s.edit||null}}catch(e){}
  Object.keys(sel).forEach(function(k){if(!line(k))delete sel[k]});
  var fo=window.FROMO;window.FROMO=0;render(r);show('rest');head(r.name,r.sub,fo?'طلباتي':'المطاعم');status('');
- if(VP(phone()))loadOrders(false).then(function(){var p=pendingOf(rid);if(p&&cur==rid&&(!editId||!orders.some(function(x){return x.id==editId&&x.status=='قيد الطلب'}))){enterEdit(p);saveSel()}refresh()});
+ if(VP(phone()))loadOrders(false).then(function(){if(cur==rid)reconcile();var p=pendingOf(rid);if(p&&cur==rid&&(!editId||!orders.some(function(x){return x.id==editId&&x.status=='قيد الطلب'}))){enterEdit(p);saveSel()}refresh()});
  refresh();window.scrollTo(0,0);
  if(history.replaceState)history.replaceState(null,'','#'+rid);
 }
@@ -363,7 +364,7 @@ $('ol').addEventListener('click',function(e){
  b.disabled=true;
  api('POST',{a:act=='rcv'?'receive':'cancel',id:id,phone:phone()}).then(function(r){
   if(!r||!r.ok)throw 0;return loadOrders(true);
- }).then(function(){try{loadGroups(false)}catch(e){}if(act=='rcv'){tab=2;drawOrders();ost('تم تأكيد الاستلام. انتقل الطلب إلى طلباتك القديمة.')}else ost('تم إلغاء الطلب.')}).catch(function(){b.disabled=false;ost('لم يتم التنفيذ. حاول مرة أخرى.',true)});
+ }).then(function(){try{loadGroups(false)}catch(e){}try{var rq=Object.keys(R).filter(function(k){return R[k].name==o.restaurant})[0],sv=JSON.parse(ls('rest.sel.'+rq)||'null');if(sv&&sv.edit==id)ls('rest.sel.'+rq,null)}catch(e){}if(act=='rcv'){tab=2;drawOrders();ost('تم تأكيد الاستلام. انتقل الطلب إلى طلباتك القديمة.')}else ost('تم إلغاء الطلب.')}).catch(function(){b.disabled=false;ost('لم يتم التنفيذ. حاول مرة أخرى.',true)});
 });
 /* ---------- boot ---------- */
 $('nm').value=ls('rest.nm')||ls('salsa.nm')||'';$('ph').value=ls('rest.ph')||ls('salsa.ph')||'';
@@ -398,7 +399,7 @@ $('gb').onclick=function(){gopen(true)};$('gx').onclick=function(){gopen(false)}
 $('ov').addEventListener('click',function(){gopen(false)});
 $('gl').addEventListener('click',function(e){var b=e.target.closest('[data-g]');if(b){gopen(false);ident();go('rest',b.dataset.g)}});
 loadGroups(false);
-var gBusy=false;function gPoll(){if(document.hidden||gBusy)return;gBusy=true;loadGroups(false,true).then(function(){gBusy=false},function(){gBusy=false})}
+var gBusy=false;function gPoll(){if(document.hidden)return;if(cur&&editId&&!$('v-rest').classList.contains('hide'))loadOrders(false).then(reconcile);if(gBusy)return;gBusy=true;loadGroups(false,true).then(function(){gBusy=false},function(){gBusy=false})}
 setInterval(gPoll,5000);document.addEventListener('visibilitychange',function(){if(!document.hidden)gPoll()});
 
 $('pnl').onclick=function(){$('mb').click();document.querySelectorAll('.mi').forEach(function(x){x.classList.remove('open')});$('mi2').classList.add('open');setTimeout(function(){var e=$('sgt');if(e){e.scrollIntoView({block:'center'});e.focus()}},350)};
