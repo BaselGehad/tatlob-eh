@@ -153,6 +153,9 @@ header h1{display:flex;align-items:center;gap:10px}.hl{height:40px;width:auto;ba
   <label for="ph">رقم الموبايل</label><input id="ph" type="tel" inputmode="tel" autocomplete="tel">
   <div class="note">رقمك هو ما يربط طلباتك بك.</div>
   <button class="btn2" id="dsave">حفظ</button><div class="status" id="dst"></div>
+  <div style="margin-top:18px;border-top:1px solid var(--line);padding-top:12px"><h3>اقتراح</h3><div class="note" style="margin-top:0">عاوز مطعم يتضاف أو عندك فكرة؟ ابعتها لنا.</div>
+  <textarea id="sgt" rows="3" maxlength="1000" placeholder="اكتب اقتراحك هنا"></textarea>
+  <button class="btn2" id="sgb">إرسال الاقتراح</button><div class="status" id="sgs"></div></div>
   <div style="margin-top:16px"><div class="dl" id="dl1">طلباتي</div><div class="dl" id="dl2">المطاعم</div></div></div></aside>
 <div class="wel" id="wel"><div class="brand big"><div class="lg"><svg><use href="#lgo"/></svg><b>تطلب إيه</b><small>اطلب من مطاعمك المفضلة</small></div></div><div class="wb"><div class="card"><h3 style="margin:0 0 4px">أهلًا بك</h3><div class="note" style="margin:0 0 6px">سجّل اسمك ورقمك مرة واحدة فقط</div>
   <label for="wn">الاسم</label><input id="wn" type="text" autocomplete="name">
@@ -369,6 +372,11 @@ $('gb').onclick=function(){gopen(true)};$('gx').onclick=function(){gopen(false)}
 $('ov').addEventListener('click',function(){gopen(false)});
 $('gl').addEventListener('click',function(e){var b=e.target.closest('[data-g]');if(b){gopen(false);ident();go('rest',b.dataset.g)}});
 loadGroups();
+
+$('sgb').onclick=function(){var s=$('sgs'),x=$('sgt').value.trim();if(!x){s.textContent='اكتب اقتراحك أولًا.';s.className='status show err';return}
+ $('sgb').disabled=true;
+ fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({a:'suggest',text:x,name:$('nm').value.trim(),phone:$('ph').value})}).then(function(r){return r.json()}).then(function(d){
+  if(!d||!d.ok)throw 0;$('sgt').value='';s.textContent='وصل اقتراحك، شكرًا لك.';s.className='status show'}).catch(function(){s.textContent='تعذّر الإرسال، جرّب مرة أخرى.';s.className='status show err'}).then(function(){$('sgb').disabled=false})};
 function needReg(){return !($('nm').value.trim()&&phone().length>=10&&phone().length<=13)}
 $('wgo').onclick=function(){var s=$('wst'),n=$('wn').value.trim(),p=normPhone($('wp').value);if(!n||p.length<10||p.length>13){s.textContent='اكتب الاسم ورقم موبايل صحيحًا.';s.className='status show err';return}$('nm').value=n;$('ph').value=p;ident();$('wel').classList.remove('show');if(phone().length>=10)loadOrders(false).then(function(){updTag();if(cur)refresh()})};
 if(needReg())$('wel').classList.add('show');
