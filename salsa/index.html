@@ -195,12 +195,12 @@ function ident(){ls('rest.nm',$('nm').value);var p=phone();if(VP(p))ls('rest.ph'
 /* ---------- views ---------- */
 function show(v){$('hd').classList.toggle('hide',v=='home');$('brand').classList.toggle('big',v=='home');['home','rest','orders'].forEach(function(x){$('v-'+x).classList.toggle('hide',x!=v)});$('bar').classList.toggle('hide',v!='rest')}
 function hlogo(t){var k=Object.keys(R).filter(function(i){return R[i].name==t})[0];return k?'<img class="hl" src="'+(R[k].logo||'/tatlob-eh/assets/default-restaurant.svg')+'" alt="">':''}
-function head(t,p,back){var sb=$('sb');sb.classList.toggle('hide',!back);if(back){sb.textContent='‹ '+back;sb.onclick=function(){go(back=='المطاعم'?'home':'orders')}}$('hd').innerHTML='<h1>'+hlogo(t)+esc(t)+'</h1>'+(p?'<p>'+esc(p)+'</p>':'')}
+function head(t,p,back){var sb=$('sb');sb.classList.toggle('hide',!back);if(back){sb.textContent='‹ '+back;sb.onclick=function(){if(editId&&cur&&!$('v-rest').classList.contains('hide')&&dirty()&&!confirm('لديك تعديلات لم تُحفظ. هل تريد الخروج؟'))return;go(back=='المطاعم'?'home':'orders')}}$('hd').innerHTML='<h1>'+hlogo(t)+esc(t)+'</h1>'+(p?'<p>'+esc(p)+'</p>':'')}
 document.querySelector('.brand .lg').onclick=function(){go('home')};
 function go(v,rid){
  if(v=='home'&&OPEN){location.href='../';return}
  if(v=='home'){show('home');head('المطاعم','اختر مطعمًا أو ابحث عن صنف');drawList();window.scrollTo(0,0);if(location.hash)history.replaceState(null,'',location.pathname)}
- else if(v=='orders'){tab=1;ident();show('orders');head('طلباتي',($('nm').value.trim()||'')+(phone()?' · '+phone():''),'المطاعم');loadOrders(true);window.scrollTo(0,0)}
+ else if(v=='orders'){tab=1;ident();if(location.hash)history.replaceState(null,'',location.pathname);show('orders');head('طلباتي',($('nm').value.trim()||'')+(phone()?' · '+phone():''),'المطاعم');loadOrders(true);window.scrollTo(0,0)}
  else if(v=='rest'){openRest(rid)}
 }
 /* ---------- home list + search ---------- */
@@ -277,7 +277,7 @@ function openRest(rid){
  cur=rid;var r=R[rid];sel={};editId=null;$('q').value='';$('nores').style.display='none';
  try{var s=JSON.parse(ls('rest.sel.'+rid)||'null');if(s){sel=s.sel||{};editId=s.edit||null}}catch(e){}
  Object.keys(sel).forEach(function(k){if(!line(k))delete sel[k]});
- render(r);show('rest');head(r.name,r.sub,'المطاعم');status('');
+ var fo=window.FROMO;window.FROMO=0;render(r);show('rest');head(r.name,r.sub,fo?'طلباتي':'المطاعم');status('');
  if(VP(phone()))loadOrders(false).then(function(){var p=pendingOf(rid);if(p&&cur==rid&&(!editId||!orders.some(function(x){return x.id==editId&&x.status=='قيد الطلب'}))){enterEdit(p);saveSel()}refresh()});
  refresh();window.scrollTo(0,0);
  if(history.replaceState)history.replaceState(null,'','#'+rid);
@@ -357,7 +357,7 @@ $('ol').addEventListener('click',function(e){
  if(act=='edit'){
   var rid=Object.keys(R).filter(function(k){return R[k].name==o.restaurant})[0];if(!rid)return;
   sel={};(o.items||[]).forEach(function(i){sel[i.k]=i.q});
-  ls('rest.sel.'+rid,JSON.stringify({sel:sel,edit:o.id}));go('rest',rid);return;
+  ls('rest.sel.'+rid,JSON.stringify({sel:sel,edit:o.id}));window.FROMO=1;go('rest',rid);return;
  }
  if(act=='cancel'&&!confirm('إلغاء هذا الطلب؟'))return;
  b.disabled=true;
