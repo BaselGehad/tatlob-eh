@@ -212,7 +212,7 @@ function drawList(){
   if(q.length&&!nameHit&&!items.length)return;
   n++;
   var soon=!r.menu;
-  h+='<div class="card'+(q&&items.length?'':'')+'"><div class="rc'+(soon?' soon':'')+'" '+(soon?'':'data-r="'+r.id+'"')+'>'+(r.logo?'<div class="ic im"><img src="'+r.logo+'" alt=""></div>':'<div class="ic'+(soon?' b':'')+'">'+esc(r.name.charAt(0))+'</div>')+'<div><h3>'+hl(r.name,nameHit?q:[])+'</h3><p>'+esc(r.sub)+'</p></div><span class="tag'+(soon?' o':'')+'">'+(soon?'قريبًا':r.count+' صنفًا')+'</span></div>';
+  h+='<div class="card'+(q&&items.length?'':'')+'"><div class="rc'+(soon?' soon':'')+'" '+(soon?'':'data-r="'+r.id+'"')+'>'+'<div class="ic im"><img src="'+(r.logo||'/tatlob-eh/assets/default-restaurant.svg')+'" alt=""></div>'+'<div><h3>'+hl(r.name,nameHit?q:[])+'</h3><p>'+esc(r.sub)+'</p></div><span class="tag'+(soon?' o':'')+'">'+(soon?'قريبًا':r.count+' صنفًا')+'</span></div>';
   if(q.length&&items.length){h+='<div style="margin-top:8px">';var tot=items.length,ex=EXP[r.id],shown=ex?items:items.slice(0,8);shown.forEach(function(m){var p=m.x.p.filter(function(z){return z!=null});h+='<div class="hi" data-r="'+r.id+'"><span>'+hl(m.x.n,q)+'<small style="color:var(--muted);font-size:12px"> · '+esc(m.c.t)+'</small></span><span>'+(p.length?p[0]+(p.length>1?'+':''):'—')+'</span></div>'});if(tot>8)h+='<div class="hit" data-m="'+r.id+'" style="margin:6px 0 0;text-align:center;cursor:pointer;color:var(--gt);font-weight:700">'+(ex?'عرض أقل':'+ '+(tot-8)+' أخرى')+'</div>';h+='</div>'}
   h+='</div>';
  });
@@ -375,7 +375,7 @@ function pplTxt(n){return n==1?'شخص واحد':n==2?'شخصان':n<=10?n+' أ�
 function gopen(o){$('gp').classList.toggle('show',o);$('ov').classList.toggle('show',o);if(o)loadGroups(true)}
 function drawGroups(G){var n=0,h='';
   G.forEach(function(g){n+=g.people.length;var rid=Object.keys(R).filter(function(k){return R[k].name==g.restaurant})[0];
-   var rr=rid?R[rid]:null;h+='<div class="gg"><div class="ggh"><div class="gt">'+(rr&&rr.logo?'<div class="ic im"><img src="'+rr.logo+'" alt=""></div>':'<div class="ic">'+esc(g.restaurant.charAt(0))+'</div>')+'<div><b>'+esc(g.restaurant)+'</b><small>'+pplTxt(g.people.length)+'</small></div></div>'+(rid?'<button class="gj" data-g="'+rid+'">'+(g.people.some(function(p){return p.mine})?'تعديل طلبي':'انضم')+'</button>':'')+'</div>';
+   var rr=rid?R[rid]:null;h+='<div class="gg"><div class="ggh"><div class="gt">'+'<div class="ic im"><img src="'+(rr&&rr.logo||'/tatlob-eh/assets/default-restaurant.svg')+'" alt=""></div>'+'<div><b>'+esc(g.restaurant)+'</b><small>'+pplTxt(g.people.length)+'</small></div></div>'+(rid?'<button class="gj" data-g="'+rid+'">'+(g.people.some(function(p){return p.mine})?'تعديل طلبي':'انضم')+'</button>':'')+'</div>';
    g.people.forEach(function(p){h+='<div class="gr">'+esc(p.name)+(p.mine?'<span class="me2">أنت</span>':'')+'</div>'});h+='</div>'});
   $('gl').innerHTML=h||'<div class="note">لا توجد طلبات الآن.</div>';
   $('gc').textContent=n;$('gc').classList.toggle('hide',!n)}
