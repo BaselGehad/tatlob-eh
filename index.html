@@ -101,7 +101,7 @@ button.dng{background:var(--card);color:var(--err);border:1px solid var(--line);
 .hide{display:none!important}
 
 .brand{background:linear-gradient(180deg,#654231,#5b3a29);color:#fff6e6;position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:center;height:50px;border-bottom:2px solid #8aa17f}
-.brand .lg{display:flex;align-items:center;gap:8px}
+#sb{position:sticky;top:50px;z-index:29;background:#f6efe2;border-bottom:1px solid var(--line);padding:6px 16px;font-size:14px;font-weight:700;color:#5b3a29;cursor:pointer}#sb.hide{display:none}.brand .lg{cursor:pointer;display:flex;align-items:center;gap:8px}
 .brand .lg svg{width:30px;height:30px;flex:none}.brand .lg b{font-size:19px;font-weight:700;letter-spacing:.2px}.brand .lg small{display:none}
 .brand.big{height:50px}.brand.big .lg svg{width:30px;height:30px}.brand.big .lg b{font-size:19px}.brand.big .lg small{display:none}
 .mb{position:absolute;top:5px;right:10px;width:40px;height:40px;border-radius:10px;background:transparent;border:0;display:flex;flex-direction:column;gap:5px;align-items:center;justify-content:center;cursor:pointer;padding:0}
@@ -126,7 +126,7 @@ header h1{display:flex;align-items:center;gap:10px}.hl{height:40px;width:auto;ba
 <body>
 <svg width="0" height="0" style="position:absolute"><defs><symbol id="lgo" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#8aa17f" stroke="#fff6e6" stroke-width="2.5"/><g fill="#fff6e6"><path d="M16 29c0-9 7-14 16-14s16 5 16 14z"/><rect x="15" y="31" width="34" height="4" rx="2"/><path d="M15 38h34v1c0 4-3 7-7 7H22c-4 0-7-3-7-7z"/></g><g fill="#5b3a29"><ellipse cx="25" cy="21" rx="1.6" ry="1"/><ellipse cx="32" cy="19" rx="1.6" ry="1"/><ellipse cx="39" cy="21" rx="1.6" ry="1"/></g><path d="M16 35.5c4 2 6-2 10 0s6-2 10 0 6-2 12 0" fill="none" stroke="#b08968" stroke-width="2"/></symbol></defs></svg>
 <div class="brand big" id="brand"><button class="mb" id="mb" aria-label="القائمة"><i></i><i></i><i></i></button><button class="mb gb" id="gb" aria-label="الطلبات الجماعية"><svg viewBox="0 0 24 24" width="22" height="22" fill="#fff6e6"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6z"/><circle cx="17" cy="9" r="2.8" opacity=".8"/><path d="M17 14c3 0 5 1.6 5 5h-4c0-2-.6-3.6-1-5z" opacity=".8"/></svg><em id="gc" class="hide"></em></button><div class="lg"><svg><use href="#lgo"/></svg><b>تطلب إيه</b><small>اطلب من مطاعمك المفضلة</small></div></div>
-<header id="hd" class="hide"></header>
+<div id="sb" class="hide"></div><header id="hd" class="hide"></header>
 <main>
 <div id="v-home">
  <div class="card rc" id="myo" onclick="go('orders')"><div class="ic b">ط</div><div><h3>طلباتي</h3><p id="myop">طلبك الجديد وطلباتك القديمة</p></div><span class="tag" id="myot"></span></div>
@@ -138,7 +138,6 @@ header h1{display:flex;align-items:center;gap:10px}.hl{height:40px;width:auto;ba
  <div class="card" style="padding:10px"><input id="q" type="search" placeholder="بحث في القائمة"></div>
  <div class="pn">قد تكون بعض الأسعار غير محدّثة. لو لاحظت خطأ، أرسل لنا القائمة الجديدة من <a id="pnl">صندوق الاقتراحات</a> في القائمة الجانبية.</div>
  <div id="menu"></div>
- <div class="card"><h2>Open Space</h2><textarea id="os" rows="3" maxlength="500" placeholder="اكتب هنا ما تريد"></textarea></div>
  <div class="status" id="st"></div>
 </div>
 <div id="v-orders" class="hide">
@@ -187,7 +186,8 @@ function ident(){ls('rest.nm',$('nm').value);ls('rest.ph',$('ph').value)}
 /* ---------- views ---------- */
 function show(v){$('hd').classList.toggle('hide',v=='home');$('brand').classList.toggle('big',v=='home');['home','rest','orders'].forEach(function(x){$('v-'+x).classList.toggle('hide',x!=v)});$('bar').classList.toggle('hide',v!='rest')}
 function hlogo(t){var k=Object.keys(R).filter(function(i){return R[i].name==t&&R[i].logo})[0];return k?'<img class="hl" src="'+R[k].logo+'" alt="">':''}
-function head(t,p,back){$('hd').innerHTML=(back?'<span class="back" id="bk">‹ '+esc(back)+'</span><br>':'')+'<h1>'+hlogo(t)+esc(t)+'</h1>'+(p?'<p>'+esc(p)+'</p>':'');if(back)$('bk').onclick=function(){go(back=='المطاعم'?'home':'orders')}}
+function head(t,p,back){var sb=$('sb');sb.classList.toggle('hide',!back);if(back){sb.textContent='‹ '+back;sb.onclick=function(){go(back=='المطاعم'?'home':'orders')}}$('hd').innerHTML='<h1>'+hlogo(t)+esc(t)+'</h1>'+(p?'<p>'+esc(p)+'</p>':'')}
+document.querySelector('.brand .lg').onclick=function(){go('home')};
 function go(v,rid){
  if(v=='home'&&OPEN){location.href='../';return}
  if(v=='home'){show('home');head('المطاعم','اختر مطعمًا أو ابحث عن صنف');drawList();window.scrollTo(0,0);if(location.hash)history.replaceState(null,'',location.pathname)}
@@ -238,8 +238,8 @@ function render(r){
 function line(k){var r=R[cur],a=k.split('|'),m=r.by[a[0]];if(!m)return null;var p=m.x.p[+a[1]];if(p==null)return null;var lab=m.c.s[+a[1]];return{k:k,name:m.x.n+(lab?' ('+lab+')':''),cat:m.c.t,p:p,q:sel[k]}}
 function lines(){return Object.keys(sel).map(line).filter(Boolean)}
 function pendingOf(rid){return orders.filter(function(o){return o.restaurant==R[rid].name&&o.status=='قيد الطلب'})[0]}
-function enterEdit(o){sel={};(o.items||[]).forEach(function(i){sel[i.k]=i.q});$('os').value=o.note||'';editId=o.id}
-function dirty(){var o=orders.filter(function(x){return x.id==editId})[0];if(!o)return true;var a={};(o.items||[]).forEach(function(i){a[i.k]=i.q});var ka=Object.keys(a),kb=Object.keys(sel);if(ka.length!=kb.length||ka.some(function(k){return sel[k]!=a[k]}))return true;return ($('os').value.trim())!=((o.note||'').trim())}
+function enterEdit(o){sel={};(o.items||[]).forEach(function(i){sel[i.k]=i.q});editId=o.id}
+function dirty(){var o=orders.filter(function(x){return x.id==editId})[0];if(!o)return true;var a={};(o.items||[]).forEach(function(i){a[i.k]=i.q});var ka=Object.keys(a),kb=Object.keys(sel);if(ka.length!=kb.length||ka.some(function(k){return sel[k]!=a[k]}))return true;return false}
 function refresh(){
  if(!cur)return;
  var L=lines(),t=0,n=0;L.forEach(function(l){t+=l.p*l.q;n+=l.q});
@@ -257,11 +257,11 @@ function refresh(){
  else eb.className='card hide';
  saveSel();
 }
-function saveSel(){ls('rest.sel.'+cur,JSON.stringify({sel:sel,os:$('os').value,edit:editId}))}
+function saveSel(){ls('rest.sel.'+cur,JSON.stringify({sel:sel,edit:editId}))}
 function status(msg,err){var s=$('st');s.textContent=msg||'';s.className='status'+(msg?' show':'')+(err?' err':'')}
 function openRest(rid){
- cur=rid;var r=R[rid];sel={};editId=null;$('os').value='';$('q').value='';
- try{var s=JSON.parse(ls('rest.sel.'+rid)||'null');if(s){sel=s.sel||{};$('os').value=s.os||'';editId=s.edit||null}}catch(e){}
+ cur=rid;var r=R[rid];sel={};editId=null;$('q').value='';
+ try{var s=JSON.parse(ls('rest.sel.'+rid)||'null');if(s){sel=s.sel||{};editId=s.edit||null}}catch(e){}
  Object.keys(sel).forEach(function(k){if(!line(k))delete sel[k]});
  render(r);show('rest');head(r.name,r.sub,'المطاعم');status('');
  if(phone().length>=10)loadOrders(false).then(function(){var p=pendingOf(rid);if(p&&cur==rid&&(!editId||!orders.some(function(x){return x.id==editId&&x.status=='قيد الطلب'}))){enterEdit(p);saveSel()}refresh()});
@@ -282,7 +282,6 @@ $('q').addEventListener('input',function(){
   c.style.display=any?'':'none';if(t&&any)c.open=true;
  });
 });
-$('os').addEventListener('input',function(){saveSel()});
 $('nm').addEventListener('input',ident);$('ph').addEventListener('input',ident);
 /* ---------- send ---------- */
 $('gob').addEventListener('click',function(){
@@ -290,11 +289,11 @@ $('gob').addEventListener('click',function(){
  if(!name||ph.length<10||ph.length>13){status(!name?'سجّل اسمك من القائمة الجانبية.':'اكتب رقم موبايل صحيحًا من القائمة الجانبية.',true);var b=$('bk');window.scrollTo(0,0);return}
  if(!L.length)return;
  var total=0;L.forEach(function(l){total+=l.p*l.q});
- var payload={a:'save',id:editId||'',restaurant:R[cur].name,name:name,phone:ph,total:total,note:$('os').value.trim(),items:L.map(function(l){return{k:l.k,q:l.q,n:l.name,c:l.cat,p:l.p}})};
+ var payload={a:'save',id:editId||'',restaurant:R[cur].name,name:name,phone:ph,total:total,note:'',items:L.map(function(l){return{k:l.k,q:l.q,n:l.name,c:l.cat,p:l.p}})};
  var b=$('gob'),was=editId;b.disabled=true;b.textContent='جارٍ الحفظ...';
  api('POST',payload).then(function(r){
   if(!r||!r.ok){if(r&&r.error=='pending')throw new Error('pending');throw new Error('fail')}
-  var rid=cur;sel={};$('os').value='';editId=null;ls('rest.sel.'+rid,null);
+  var rid=cur;sel={};editId=null;ls('rest.sel.'+rid,null);
   $('sh').innerHTML='<h3>'+(was?'تم تحديث طلبك':'تم حفظ طلبك')+'</h3><div style="color:var(--muted)">'+esc(R[rid].name)+' · حالته قيد الطلب</div><div class="note">بعد ما يصلك الطلب افتح "طلباتي" واضغط "تم استلام الطلب" لينتقل إلى طلباتك القديمة.</div><div class="btns"><button class="main" id="gor">طلباتي</button></div>';
   $('md').classList.add('show');$('gor').onclick=function(){$('md').classList.remove('show');go('orders')};
   $('gob').textContent='تعديل الطلب';loadOrders(false).then(function(){var p=pendingOf(rid);if(p&&cur==rid){enterEdit(p);saveSel()}refresh()});
@@ -342,7 +341,7 @@ $('ol').addEventListener('click',function(e){
  if(act=='edit'){
   var rid=Object.keys(R).filter(function(k){return R[k].name==o.restaurant})[0];if(!rid)return;
   sel={};(o.items||[]).forEach(function(i){sel[i.k]=i.q});
-  ls('rest.sel.'+rid,JSON.stringify({sel:sel,os:o.note||'',edit:o.id}));go('rest',rid);return;
+  ls('rest.sel.'+rid,JSON.stringify({sel:sel,edit:o.id}));go('rest',rid);return;
  }
  if(act=='cancel'&&!confirm('إلغاء هذا الطلب؟'))return;
  b.disabled=true;
