@@ -188,8 +188,8 @@ function api(method,body,qs){
 function phone(){return normPhone($('ph').value)}
 function VP(p){return /^01[0125]\d{8}$/.test(p)}
 var PMSG='اكتب رقم موبايل مصري صحيح: 11 رقمًا يبدأ بـ 010 أو 011 أو 012 أو 015.';
-var NMSG='اكتب اسمك بالحروف فقط (حرفان على الأقل)، بدون أرقام أو رموز.';
-function VN(n){n=String(n||'').trim();return n.length>=2&&/^[\p{L}\p{M}\s]+$/u.test(n)&&(n.match(/\p{L}/gu)||[]).length>=2}
+var NMSG='اكتب اسمك (حتى 40 حرفًا).';
+function VN(n){n=String(n||'').trim();return n.length>=1&&n.length<=40}
 function ferr(id,on){var e=$(id);e.textContent=on?(id=='nme'||id=='wne'?NMSG:PMSG):'';e.classList.toggle('show',!!on)}
 function ident(){ls('rest.nm',$('nm').value);var p=phone();if(VP(p))ls('rest.ph',p)}
 /* ---------- views ---------- */
