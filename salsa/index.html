@@ -138,7 +138,7 @@ header h1{display:flex;align-items:center;gap:10px}.hl{height:40px;width:auto;ba
  <div class="card hide" id="editb"></div>
  <div class="card" style="padding:10px"><input id="q" type="search" placeholder="بحث في القائمة"></div>
  <div class="pn">قد تكون بعض الأسعار غير محدّثة. لو لاحظت خطأ، أرسل لنا القائمة الجديدة من <a id="pnl">صندوق الاقتراحات</a> في القائمة الجانبية.</div>
- <div id="menu"></div>
+ <div id="menu"></div><div id="nores" class="note" style="display:none;text-align:center;padding:24px 0">لا توجد نتائج</div>
  <div class="status" id="st"></div>
 </div>
 <div id="v-orders" class="hide">
@@ -266,7 +266,7 @@ function refresh(){
  var cc={};L.forEach(function(l){var ci=l.k.split('|')[0].split('.')[0];cc[ci]=(cc[ci]||0)+l.q});
  R[cur].menu.forEach(function(c,ci){var e=$('cc'+ci);if(e){e.textContent=cc[ci]||'';e.classList.toggle('on',!!cc[ci])}});
  var eb=$('editb');
- if(editId){eb.className='card';eb.innerHTML='<b>عندك طلب قيد الطلب من هذا المطعم</b><div class="note" style="margin-top:4px">هل تريد التعديل عليه</div>';}
+ if(editId){eb.className='card';eb.innerHTML='<b>أنت تعدّل طلبك الحالي من هذا المطعم</b><div class="note" style="margin-top:4px">عدّل الأصناف ثم اضغط «تعديل الطلب»</div>';}
  else if(pend){eb.className='card';eb.innerHTML='<div class="warn" style="margin:0">لديك طلب قيد الطلب من '+esc(R[cur].name)+'. أكّد استلامه أو عدّله أو ألغه قبل طلب جديد من نفس المطعم.</div><div class="btns"><button class="main" id="gpo">افتح طلباتي</button></div>';$('gpo').onclick=function(){go('orders')}}
  else eb.className='card hide';
  saveSel();
@@ -274,7 +274,7 @@ function refresh(){
 function saveSel(){ls('rest.sel.'+cur,JSON.stringify({sel:sel,edit:editId}))}
 function status(msg,err){var s=$('st');s.textContent=msg||'';s.className='status'+(msg?' show':'')+(err?' err':'')}
 function openRest(rid){
- cur=rid;var r=R[rid];sel={};editId=null;$('q').value='';
+ cur=rid;var r=R[rid];sel={};editId=null;$('q').value='';$('nores').style.display='none';
  try{var s=JSON.parse(ls('rest.sel.'+rid)||'null');if(s){sel=s.sel||{};editId=s.edit||null}}catch(e){}
  Object.keys(sel).forEach(function(k){if(!line(k))delete sel[k]});
  render(r);show('rest');head(r.name,r.sub,'المطاعم');status('');
@@ -290,11 +290,13 @@ document.addEventListener('click',function(ev){
  refresh();
 });
 $('q').addEventListener('input',function(){
- var t=toks(this.value);if(N(this.value).replace(/\s/g,'').length<2)t=[];
+ var t=toks(this.value),tany=false;if(N(this.value).replace(/\s/g,'').length<2)t=[];
  document.querySelectorAll('.cat').forEach(function(c){
   var any=false;c.querySelectorAll('.it').forEach(function(i){var m=!t.length||allin(i.dataset.s,t);i.style.display=m?'':'none';if(m)any=true});
   c.style.display=any?'':'none';if(t.length&&any)c.open=true;
+  if(any)tany=true;
  });
+ $('nores').style.display=(t.length&&!tany)?'block':'none';
 });
 $('nm').addEventListener('input',function(){ferr('nme',0);ident()});$('wn').addEventListener('input',function(){ferr('wne',0)});$('ph').addEventListener('input',function(){ferr('phe',0);ident()});$('wp').addEventListener('input',function(){ferr('wpe',0)});
 /* ---------- send ---------- */
