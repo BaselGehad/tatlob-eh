@@ -162,7 +162,7 @@ body.tlk{overflow:hidden}
 .pm .nt{background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px 12px;margin:10px 0;text-align:right;font-size:14px}.pm .nt small{color:var(--muted)}
 .pm button{display:block;width:100%;border:0;border-radius:12px;padding:12px;font:inherit;font-weight:700;background:var(--g);color:#fff;margin-top:8px}.pm button.s{background:var(--bg2);color:var(--ink)}
 .pm .note{font-size:12.5px;color:var(--muted);margin-top:8px}
-.pnr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;padding:9px 12px;border-radius:12px;background:var(--warm);color:var(--warmt);font-size:14px}.pnr b{background:var(--g);color:#fff;border-radius:9px;padding:5px 12px;font-size:13px;white-space:nowrap}.mph{direction:ltr;text-align:right;display:block;font-size:13px;color:var(--gt)}</style>
+.pnr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;padding:9px 12px;border-radius:12px;background:var(--warm);color:var(--warmt);font-size:14px}.pnr b{background:var(--g);color:#fff;border-radius:9px;padding:5px 12px;font-size:13px;white-space:nowrap}.mph{direction:ltr;text-align:right;display:block;font-size:13px;color:var(--gt)}#mt{display:none;position:fixed;inset:0;z-index:99999;background:var(--bg);flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;color:var(--ink)}#mt.show{display:flex}#mt .ic{width:72px;height:72px;border-radius:22px;background:var(--g);color:#fff;display:flex;align-items:center;justify-content:center;margin-bottom:18px}#mt h2{margin:0 0 8px;font-size:22px}#mt p{margin:0;font-size:15px;line-height:1.8;color:var(--muted);max-width:300px}#mt small{margin-top:18px;font-size:12.5px;color:var(--muted)}</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute"><defs><symbol id="lgo" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#8aa17f" stroke="#fff6e6" stroke-width="2.5"/><g fill="#fff6e6"><path d="M16 29c0-9 7-14 16-14s16 5 16 14z"/><rect x="15" y="31" width="34" height="4" rx="2"/><path d="M15 38h34v1c0 4-3 7-7 7H22c-4 0-7-3-7-7z"/></g><g fill="#5b3a29"><ellipse cx="25" cy="21" rx="1.6" ry="1"/><ellipse cx="32" cy="19" rx="1.6" ry="1"/><ellipse cx="39" cy="21" rx="1.6" ry="1"/></g><path d="M16 35.5c4 2 6-2 10 0s6-2 10 0 6-2 12 0" fill="none" stroke="#b08968" stroke-width="2"/></symbol></defs></svg>
@@ -659,6 +659,9 @@ function pushOpen(){try{if(!pushOK()||Notification.permission!='default'||ls('re
 setTimeout(pushOpen,1800);
 try{new MutationObserver(function(){if(!$('wel').classList.contains('show'))setTimeout(pushOpen,900)}).observe($('wel'),{attributes:true,attributeFilter:['class']})}catch(e){}
 setTimeout(pushReg,2500);
+</script>
+<div id="mt"><div class="ic"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 005 5L21 13l-8 8-4-4 8-8zM3 21l4-4M7 7l3 3"/></svg></div><h2>الموقع قيد التعديل</h2><p>يجري تحديث الموقع حاليًا، وسيعمل قريبًا بإذن الله. نشكرك على صبرك.</p><small>ستُعاد المحاولة تلقائيًا</small></div><script>
+(function(){var m=document.getElementById('mt'),on=0;function chk(){fetch('https://baselgehad.github.io/tatlob-eh/status.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.m==1){on=1;m.classList.add('show')}else if(on){location.reload()}}).catch(function(){})}chk();setInterval(chk,20000)})();
 </script>
 </body>
 </html>
