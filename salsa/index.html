@@ -154,6 +154,14 @@ header h1{display:flex;align-items:center;gap:10px}.hl{height:40px;width:auto;ba
 .tcd .ta.dn{bottom:-9px;border-left:0;border-top:0}
 
 body.tlk{overflow:hidden}
+
+.pm{z-index:12}.pm .ps{background:var(--bg);width:100%;max-width:480px;border-radius:22px 22px 0 0;padding:20px 16px 18px;text-align:center;color:var(--ink)}
+.pm .ic{width:52px;height:52px;border-radius:16px;background:var(--ok);color:var(--gt);margin:0 auto 8px;display:flex;align-items:center;justify-content:center}
+.pm h3{margin:0 0 4px;font-size:18px}.pm p{margin:0 0 6px;font-size:14px;color:var(--muted)}
+.pm .li{text-align:right;font-size:13.5px;margin:8px 4px}.pm .li div{margin:3px 0}
+.pm .nt{background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px 12px;margin:10px 0;text-align:right;font-size:14px}.pm .nt small{color:var(--muted)}
+.pm button{display:block;width:100%;border:0;border-radius:12px;padding:12px;font:inherit;font-weight:700;background:var(--g);color:#fff;margin-top:8px}.pm button.s{background:var(--bg2);color:var(--ink)}
+.pm .note{font-size:12.5px;color:var(--muted);margin-top:8px}
 </style>
 </head>
 <body>
@@ -200,6 +208,7 @@ body.tlk{overflow:hidden}
   <label for="wp">رقم الموبايل</label><input id="wp" type="tel" inputmode="tel" autocomplete="tel"><div class="ferr" id="wpe"></div>
   <button class="btn2" id="wgo">ابدأ</button><div class="status" id="wst"></div></div></div></div>
 <div class="bar hide" id="bar"><div class="t"><small id="cnt">لم تختر شيئًا</small><b id="tot">0 جنيه</b></div><button class="main" id="gob" disabled>أرسل الطلب</button></div>
+<div class="modal pm" id="pm"><div class="ps"><div class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 17V11a6 6 0 0112 0v6l2 2H4zM10 21h4"/></svg></div><h3>تحب نبعتلك إشعارات؟</h3><p>هنبلّغك على موبايلك لما يحصل جديد في طلباتك وجروباتك.</p><div class="li"><div>• طلبك اتأكد أو اتلغى</div><div>• اتشلت من جروب</div><div>• حد انضم أو طلب ينضم لجروبك</div></div><div class="nt"><b>تطلب إيه</b> · دلوقتي<br>حد انضم لجروب هاني<br><small>ياسر انضم لجروبك في ستيكا</small></div><button id="pmy">تفعيل الإشعارات</button><button class="s" id="pmn">مش دلوقتي</button><div class="note">هيظهر بعدها طلب إذن من المتصفح، اختار «سماح». تقدر توقفها من إعدادات المتصفح.</div></div></div>
 <div class="modal" id="md"><div class="sheet" id="sh"></div></div>
 <script>
 var API="https://script.google.com/macros/s/AKfycbxQXzdC2EdXmxyZ5gs0qmp4kL2D2giydpCp4rW0WRpSSJeZVR-ka-Q2ujHkqxqCPKlVlA/exec";
@@ -347,7 +356,7 @@ $('gob').addEventListener('click',function(){
   if(!r||!r.ok){if(r&&r.error=='pending')throw new Error('pending');if(r&&r.error=='group')throw new Error('group');if(r&&r.error=='approval')throw new Error('approval');throw new Error('fail')}
   var rid=cur,ng=r.g;sel={};editId=null;ls('rest.sel.'+rid,null);jset(rid,null);GN[rid]=null;SOLO[rid]=0;
   $('sh').innerHTML='<h3>'+(was?'تم تحديث طلبك':'تم حفظ طلبك')+'</h3><div style="color:var(--muted)">'+esc(R[rid].name)+' · حالته قيد الطلب</div><div class="note">بعد ما يصلك الطلب افتح "طلباتي" واضغط "تم استلام الطلب" لينتقل إلى طلباتك القديمة.</div><div class="btns"><button class="main" id="gor">طلباتي</button>'+(ng?'<button class="alt" id="ggo">الجروب</button>':'')+'</div>';
-  $('md').classList.add('show');$('gor').onclick=function(){$('md').classList.remove('show');go('orders')};if(ng)$('ggo').onclick=function(){gsheet(ng)};
+  PQ=1;$('md').classList.add('show');$('gor').onclick=function(){$('md').classList.remove('show');go('orders')};if(ng)$('ggo').onclick=function(){gsheet(ng)};
   $('gob').textContent='تعديل الطلب';loadOrders(false).then(function(){var p=pendingOf(rid);if(p&&cur==rid){enterEdit(p);saveSel()}refresh()});
  }).catch(function(e){
   if(e.message=='group'||e.message=='approval')jset(cur,null);
@@ -619,6 +628,31 @@ var TOUR_ON=0;
 try{new MutationObserver(function(){if(!$('wel').classList.contains('show'))maybeTour()}).observe($('wel'),{attributes:true,attributeFilter:['class']})}catch(e){}
 maybeTour();
 
+
+/* ---------- push ---------- */
+var FBC={apiKey:'AIzaSyAtz1DfA0x9s_6yo7-8RPeJ6xQCHR-iphM',authDomain:'tatlob-eh.firebaseapp.com',projectId:'tatlob-eh',storageBucket:'tatlob-eh.firebasestorage.app',messagingSenderId:'709756570861',appId:'1:709756570861:web:8e2bc0d66c2191aa4690e4'},VAPID='BJfyqYsCrwsSyf_-xlw_5CGhfzpAQa_W_Oeh2BXo0v7SsO-mo7Sli_Z50koy_E0MxAcMmYznJWvcS2KEKihMuC0',PQ=0;
+function pushOK(){return 'Notification' in window&&'serviceWorker' in navigator&&'PushManager' in window}
+function ldjs(u){return new Promise(function(a,b){var s=document.createElement('script');s.src=u;s.onload=a;s.onerror=b;document.head.appendChild(s)})}
+function pushReg(){
+ if(!pushOK()||Notification.permission!='granted')return Promise.resolve();
+ var p=phone();if(!VP(p))return Promise.resolve();
+ return ldjs('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js').then(function(){return ldjs('https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js')}).then(function(){
+  if(!firebase.apps.length)firebase.initializeApp(FBC);
+  return navigator.serviceWorker.register('/tatlob-eh/firebase-messaging-sw.js',{scope:'/tatlob-eh/'})
+ }).then(function(reg){return navigator.serviceWorker.ready.then(function(){return firebase.messaging().getToken({vapidKey:VAPID,serviceWorkerRegistration:reg})})}).then(function(tk){
+  if(!tk)return;var k='rest.pt.'+p;if(ls(k)==tk)return;
+  return api('POST',{a:'ptok',phone:p,token:tk}).then(function(r){if(r&&r.ok)ls(k,tk)})
+ }).catch(function(){});
+}
+function pushAsk(){
+ if(!pushOK()||!PQ)return;PQ=0;
+ if(Notification.permission!='default'||ls('rest.pq'))return;
+ $('pm').classList.add('show');
+}
+$('pmn').addEventListener('click',function(){ls('rest.pq','1');$('pm').classList.remove('show')});
+$('pmy').addEventListener('click',function(){ls('rest.pq','1');$('pm').classList.remove('show');try{Notification.requestPermission().then(function(r){if(r=='granted')pushReg()})}catch(e){}});
+try{new MutationObserver(function(){if(!$('md').classList.contains('show'))pushAsk()}).observe($('md'),{attributes:true,attributeFilter:['class']})}catch(e){}
+setTimeout(pushReg,2500);
 </script>
 </body>
 </html>
