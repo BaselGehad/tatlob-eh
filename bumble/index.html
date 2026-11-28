@@ -162,7 +162,7 @@ body.tlk{overflow:hidden}
 .pm .nt{background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px 12px;margin:10px 0;text-align:right;font-size:14px}.pm .nt small{color:var(--muted)}
 .pm button{display:block;width:100%;border:0;border-radius:12px;padding:12px;font:inherit;font-weight:700;background:var(--g);color:#fff;margin-top:8px}.pm button.s{background:var(--bg2);color:var(--ink)}
 .pm .note{font-size:12.5px;color:var(--muted);margin-top:8px}
-</style>
+.pnr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;padding:9px 12px;border-radius:12px;background:var(--warm);color:var(--warmt);font-size:14px}.pnr b{background:var(--g);color:#fff;border-radius:9px;padding:5px 12px;font-size:13px;white-space:nowrap}</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute"><defs><symbol id="lgo" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#8aa17f" stroke="#fff6e6" stroke-width="2.5"/><g fill="#fff6e6"><path d="M16 29c0-9 7-14 16-14s16 5 16 14z"/><rect x="15" y="31" width="34" height="4" rx="2"/><path d="M15 38h34v1c0 4-3 7-7 7H22c-4 0-7-3-7-7z"/></g><g fill="#5b3a29"><ellipse cx="25" cy="21" rx="1.6" ry="1"/><ellipse cx="32" cy="19" rx="1.6" ry="1"/><ellipse cx="39" cy="21" rx="1.6" ry="1"/></g><path d="M16 35.5c4 2 6-2 10 0s6-2 10 0 6-2 12 0" fill="none" stroke="#b08968" stroke-width="2"/></symbol></defs></svg>
@@ -184,6 +184,7 @@ body.tlk{overflow:hidden}
 </div>
 <div id="v-orders" class="hide">
  <div class="tabs"><div id="tb1" class="on">طلب جديد</div><div id="tb2">طلباتك القديمة</div></div>
+ <div class="pnr" id="pnr" style="display:none"><span>🔔 إشعارات طلباتك وجروباتك</span><b id="pnb">تفعيل الإشعارات</b></div>
  <div class="status" id="ost"></div>
  <div id="ol"></div>
 </div>
@@ -649,8 +650,11 @@ function pushAsk(){
  if(Notification.permission!='default'||ls('rest.pq'))return;
  $('pm').classList.add('show');
 }
+function pushRow(){try{$('pnr').style.display=(pushOK()&&Notification.permission=='default')?'flex':'none'}catch(e){}}
+$('pnr').addEventListener('click',function(){$('pm').classList.add('show')});
+pushRow();
 $('pmn').addEventListener('click',function(){ls('rest.pq','1');$('pm').classList.remove('show')});
-$('pmy').addEventListener('click',function(){ls('rest.pq','1');$('pm').classList.remove('show');try{Notification.requestPermission().then(function(r){if(r=='granted')pushReg()})}catch(e){}});
+$('pmy').addEventListener('click',function(){ls('rest.pq','1');$('pm').classList.remove('show');try{Notification.requestPermission().then(function(r){pushRow();if(r=='granted')pushReg()})}catch(e){}});
 try{new MutationObserver(function(){if(!$('md').classList.contains('show'))pushAsk()}).observe($('md'),{attributes:true,attributeFilter:['class']})}catch(e){}
 setTimeout(pushReg,2500);
 </script>
