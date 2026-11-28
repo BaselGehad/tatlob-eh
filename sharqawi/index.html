@@ -100,6 +100,12 @@ button.dng{background:var(--card);color:var(--err);border:1px solid var(--line);
 .modal.show{display:flex}
 .sheet{background:var(--card);width:100%;max-width:640px;max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
 .sheet h3{margin:0 0 6px}
+.gn{background:var(--warm);border:1px solid #e6cfa8;border-radius:14px;padding:12px;margin:10px 0}.gn b{color:var(--warmt)}.gn small{display:block;color:var(--warmt);font-size:13px}.gnr+.gnr{border-top:1px dashed #e6cfa8;margin-top:10px;padding-top:10px}
+.seg{display:flex;background:var(--bg2);border-radius:14px;padding:4px;margin:6px 0}.seg div{flex:1;text-align:center;padding:9px 4px;border-radius:11px;font-size:15px;cursor:pointer}.seg .on{background:var(--bar);color:#fffaf0}
+.mem{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px dashed var(--line);font-size:15px}.mem:last-child{border:0}.mem small{color:var(--muted);display:block;font-size:12.5px}
+.link{direction:ltr;text-align:left;background:var(--bg);border:1px dashed var(--line);border-radius:12px;padding:9px 10px;font-size:12.5px;color:var(--muted);word-break:break-all;margin-top:8px}
+.priv{background:#f8efe0;border-radius:12px;padding:10px 12px;font-size:13.5px;color:var(--warmt);margin:10px 0}
+button.alt{background:var(--bg2);color:var(--ink);border:0;border-radius:12px;font:inherit;font-weight:700;padding:11px 18px;cursor:pointer;min-height:44px}.btns .alt{flex:1}
 .hide{display:none!important}
 
 .brand{background:linear-gradient(180deg,#654231,#5b3a29);color:#fff6e6;position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:center;height:50px;border-bottom:2px solid #8aa17f}
@@ -151,6 +157,7 @@ body.tlk{overflow:hidden}
 </div>
 <div id="v-rest" class="hide">
  <div class="card hide" id="editb"></div>
+ <div class="card hide" id="gbox"></div>
  <div class="card" style="padding:10px"><input id="q" type="search" placeholder="بحث في القائمة"></div>
  <div class="pn">قد تكون بعض الأسعار غير محدّثة. لو لاحظت خطأ، أرسل لنا القائمة الجديدة من <a id="pnl">صندوق الاقتراحات</a> في القائمة الجانبية.</div>
  <div id="menu"></div><div id="nores" class="note" style="display:none;text-align:center;padding:24px 0">لا توجد نتائج</div>
@@ -163,7 +170,7 @@ body.tlk{overflow:hidden}
 </div>
 </main>
 <div class="ov" id="ov"></div>
-<aside class="dr gp" id="gp"><div class="dh"><svg><use href="#lgo"/></svg>الطلبات الجماعية<span class="x" id="gx">×</span></div><div class="db"><div class="sb">اللي بيطلبوا دلوقتي، كل مطعم بدليفري واحد</div><div id="gl"></div></div></aside>
+<aside class="dr gp" id="gp"><div class="dh"><svg><use href="#lgo"/></svg>الطلبات الجماعية<span class="x" id="gx">×</span></div><div class="db"><div class="sb">جروبات عامة مفتوحة، انضم واطلب معاهم</div><div id="gl"></div></div></aside>
 <aside class="dr" id="dr"><div class="dh"><svg id="dlg" style="cursor:pointer"><use href="#lgo"/></svg>تطلب إيه<span class="x" id="dx">×</span></div><div class="db">
   <div class="mi"><div class="mh" id="dl1"><span class="ico"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg></span><span>طلباتي</span></div></div>
   <div class="mi"><div class="mh" id="dl2"><span class="ico"><svg viewBox="0 0 24 24"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 21V3c-2.5 1-3.5 4-3.5 7 0 2 1 3 3.5 3"/></svg></span><span>المطاعم</span></div></div>
@@ -284,6 +291,7 @@ function refresh(){
  if(editId){eb.className='card';eb.innerHTML='<b>أنت تعدّل طلبك الحالي من هذا المطعم</b><div class="note" style="margin-top:4px">عدّل الأصناف ثم اضغط «تعديل الطلب»</div>';}
  else if(pend){eb.className='card';eb.innerHTML='<div class="warn" style="margin:0">لديك طلب قيد الطلب من '+esc(R[cur].name)+'. أكّد استلامه أو عدّله أو ألغه قبل طلب جديد من نفس المطعم.</div><div class="btns"><button class="main" id="gpo">افتح طلباتي</button></div>';$('gpo').onclick=function(){go('orders')}}
  else eb.className='card hide';
+ try{gbox()}catch(e){}
  saveSel();
 }
 function reconcile(){if(!cur||!editId||loadedFor!=phone())return;if(orders.some(function(x){return x.id==editId&&x.status=='قيد الطلب'}))return;editId=null;sel={};saveSel();var p=pendingOf(cur);if(p){enterEdit(p);saveSel()}refresh()}
@@ -321,16 +329,18 @@ $('gob').addEventListener('click',function(){
  if(!VN(name)||!VP(ph)){var bn=!VN(name),bp=!VP(ph);$('mb').click();document.querySelectorAll('.mi').forEach(function(x){x.classList.remove('open')});$('mi1').classList.add('open');ferr('nme',bn);ferr('phe',bp);status(bn&&bp?'الاسم ورقم الموبايل غير صحيحين، صحّحهما من بياناتك.':bn?'الاسم غير صحيح، صحّحه من بياناتك.':'رقم الموبايل غير صحيح، صحّحه من بياناتك.',true);var b=$('bk');window.scrollTo(0,0);return}
  if(!L.length)return;
  var total=0;L.forEach(function(l){total+=l.p*l.q});
- var payload={a:'save',id:editId||'',restaurant:R[cur].name,name:name,phone:ph,total:total,note:'',items:L.map(function(l){return{k:l.k,q:l.q,n:l.name,c:l.cat,p:l.p}})};
+ var jn0=editId?null:jget(cur),payload={a:'save',id:editId||'',restaurant:R[cur].name,name:name,phone:ph,total:total,note:'',items:L.map(function(l){return{k:l.k,q:l.q,n:l.name,c:l.cat,p:l.p}})};
+ if(!editId&&!pendingOf(cur)){if(jn0)payload.g=jn0.id;else payload.gnew=GN[cur]||'public'}
  var b=$('gob'),was=editId;b.disabled=true;b.textContent='جارٍ الحفظ...';
  api('POST',payload).then(function(r){
-  if(!r||!r.ok){if(r&&r.error=='pending')throw new Error('pending');throw new Error('fail')}
-  var rid=cur;sel={};editId=null;ls('rest.sel.'+rid,null);
-  $('sh').innerHTML='<h3>'+(was?'تم تحديث طلبك':'تم حفظ طلبك')+'</h3><div style="color:var(--muted)">'+esc(R[rid].name)+' · حالته قيد الطلب</div><div class="note">بعد ما يصلك الطلب افتح "طلباتي" واضغط "تم استلام الطلب" لينتقل إلى طلباتك القديمة.</div><div class="btns"><button class="main" id="gor">طلباتي</button></div>';
-  $('md').classList.add('show');$('gor').onclick=function(){$('md').classList.remove('show');go('orders')};
+  if(!r||!r.ok){if(r&&r.error=='pending')throw new Error('pending');if(r&&r.error=='group')throw new Error('group');throw new Error('fail')}
+  var rid=cur,ng=r.g;sel={};editId=null;ls('rest.sel.'+rid,null);jset(rid,null);GN[rid]=null;SOLO[rid]=0;
+  $('sh').innerHTML='<h3>'+(was?'تم تحديث طلبك':'تم حفظ طلبك')+'</h3><div style="color:var(--muted)">'+esc(R[rid].name)+' · حالته قيد الطلب</div><div class="note">بعد ما يصلك الطلب افتح "طلباتي" واضغط "تم استلام الطلب" لينتقل إلى طلباتك القديمة.</div><div class="btns"><button class="main" id="gor">طلباتي</button>'+(ng?'<button class="alt" id="ggo">الجروب</button>':'')+'</div>';
+  $('md').classList.add('show');$('gor').onclick=function(){$('md').classList.remove('show');go('orders')};if(ng)$('ggo').onclick=function(){gsheet(ng)};
   $('gob').textContent='تعديل الطلب';loadOrders(false).then(function(){var p=pendingOf(rid);if(p&&cur==rid){enterEdit(p);saveSel()}refresh()});
  }).catch(function(e){
-  status(e.message=='pending'?'لديك طلب قيد الطلب من هذا المطعم. أكّد استلامه أو ألغه أولًا.':'لم يتم الحفظ. تحقق من الاتصال وأعد المحاولة.',true);window.scrollTo(0,0);
+  if(e.message=='group')jset(cur,null);
+  status(e.message=='group'?'الجروب انتهى أو لم يعد متاحًا. اختر نوع جروبك أو انضم لجروب آخر.':e.message=='pending'?'لديك طلب قيد الطلب من هذا المطعم. أكّد استلامه أو ألغه أولًا.':'لم يتم الحفظ. تحقق من الاتصال وأعد المحاولة.',true);window.scrollTo(0,0);
   loadOrders(false).then(refresh);refresh();
  });
 });
@@ -383,8 +393,14 @@ $('ol').addEventListener('click',function(e){
 });
 /* ---------- boot ---------- */
 $('nm').value=ls('rest.nm')||ls('salsa.nm')||'';$('ph').value=ls('rest.ph')||ls('salsa.ph')||'';
-var start=OPEN||(location.hash||'').slice(1);
-if(start&&R[start]&&R[start].menu)openRest(start);else go('home');
+var start=OPEN||(location.hash||'').slice(1),QG=((location.search||'').match(/[?&]g=([A-Za-z0-9]{4,10})/)||[])[1];
+if(QG){if(!OPEN)go('home');gapi('gv='+encodeURIComponent(QG)+'&phone='+encodeURIComponent(phone())).then(function(d){
+ var rid=d&&d.ok?Object.keys(R).filter(function(k){return R[k].name==d.restaurant})[0]:null;
+ if(!rid||d.status!='open'&&!d.member){$('sh').innerHTML='<h3>الجروب غير متاح</h3><div class="note">الجروب غير موجود أو انتهى.</div><div class="btns"><button class="alt" data-a="close">إغلاق</button></div>';$('md').classList.add('show');return}
+ if(OPEN&&OPEN!=rid){location.replace(GBASE+'?g='+QG);return}
+ if(history.replaceState)history.replaceState(null,'',location.pathname);
+ if(!d.member)jset(rid,{id:d.id,owner:d.owner});go('rest',rid);if(d.member)gsheet(d.id)}).catch(function(){})}
+else if(start&&R[start]&&R[start].menu)openRest(start);else go('home');
 if(VP(phone()))loadOrders(false).then(function(){updTag();if(cur)refresh()});
 
 function dopen(o){$('dr').classList.toggle('show',o);$('ov').classList.toggle('show',o)}
@@ -394,27 +410,105 @@ $('dlg').onclick=function(){dopen(false);go('home')};
 $('dl1').onclick=function(){dopen(false);go('orders')};$('dl2').onclick=function(){dopen(false);go('home')};
 $('dsave').onclick=function(){var s=$('dst');var bn=!VN($('nm').value),bp=!VP(phone());s.className='status';ferr('nme',bn);ferr('phe',bp);if(bn||bp)return;$('ph').value=phone();ident();s.textContent='تم الحفظ.';s.className='status show';setTimeout(function(){dopen(false);s.className='status'},700);loadedFor='';if(!$('v-orders').classList.contains('hide'))go('orders')};
 
-/* ---------- group orders (view only) ---------- */
+/* ---------- real groups ---------- */
+var GBASE='https://baselgehad.github.io/tatlob-eh/',PUB=[],GV={},GN={},GCH={},SOLO={},GSI=null,GST=null;
 function pplTxt(n){return n==1?'شخص واحد':n==2?'شخصان':n<=10?n+' أشخاص':n+' شخصًا'}
-function gopen(o){$('gp').classList.toggle('show',o);$('ov').classList.toggle('show',o);if(o)loadGroups(true)}
-function drawGroups(G){var n=0,h='';
-  G.forEach(function(g){n+=g.people.length;var rid=Object.keys(R).filter(function(k){return R[k].name==g.restaurant})[0];
-   var rr=rid?R[rid]:null;h+='<div class="gg"><div class="ggh"><div class="gt">'+'<div class="ic im"><img src="'+(rr&&rr.logo||'/tatlob-eh/assets/default-restaurant.svg')+'" alt=""></div>'+'<div><b>'+esc(g.restaurant)+'</b><small>'+pplTxt(g.people.length)+'</small></div></div>'+(rid?'<button class="gj" data-g="'+rid+'">'+(g.people.some(function(p){return p.mine})?'تعديل طلبي':'انضم')+'</button>':'')+'</div>';
+function jget(rid){try{return JSON.parse(ls('rest.join.'+rid)||'null')}catch(e){return null}}
+function jset(rid,o){ls('rest.join.'+rid,o?JSON.stringify(o):null)}
+function fmtT(ms){try{return new Date(ms).toLocaleTimeString('en-GB',{timeZone:'Africa/Cairo',hour:'2-digit',minute:'2-digit'})}catch(e){return ''}}
+function gtype(t){return t=='private'?'خاص':'عام'}
+function gdesc(t){return t=='private'?'خاص: لينك تبعته لأصحابك بس، ومحدش غيرهم يشوفه.':'عام: أي حد يفتح المطعم هيشوف اسمك ويقدر ينضم.'}
+function gapi(q){return fetch(API+'?'+q).then(function(r){return r.json()})}
+function gpost(o){o.phone=phone();o.name=$('nm').value.trim();return fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)}).then(function(r){return r.json()})}
+function gview(id){return gapi('gv='+encodeURIComponent(id)+'&phone='+encodeURIComponent(phone())).then(function(d){if(d&&d.ok)GV[id]=d;return d})}
+function seg(v,o){return '<div class="seg">'+o.map(function(x){return '<div data-ty="'+x[0]+'"'+(v==x[0]?' class="on"':'')+'>'+x[1]+'</div>'}).join('')+'</div>'}
+var SEG=[['public','عام'],['private','خاص']];
+function glink(id){return GBASE+'?g='+id}
+function gbox(){
+ var b=$('gbox');if(!b)return;if(!cur){b.className='card hide';return}
+ var r=R[cur],p=pendingOf(cur),h='',cl='card';
+ if(p&&p.g){var v=GV[p.g];if(!v)gview(p.g).then(function(){gbox()});
+  h='<h2>'+(v?(v.isOwner?'أنت صاحب الجروب':'جروب '+esc(v.owner)):'جروب')+'</h2><div class="note" style="margin:0 0 8px">'+(v?gtype(v.type)+' · '+pplTxt(v.n)+(v.status=='open'?' · ينتهي '+fmtT(v.exp):v.status=='completed'?' · تم الإتمام':' · انتهى'):'جارٍ التحميل...')+'</div><div class="btns"><button class="main" data-act="open" data-g="'+p.g+'">فتح الجروب</button></div>'}
+ else if(p){h='<h2>اطلب مع أصحابك</h2><div class="note" style="margin:0 0 6px">حوّل طلبك لجروب عشان غيرك يطلب معاك.</div>'+seg(GCH[cur]||'public',SEG)+'<div class="note">'+gdesc(GCH[cur]||'public')+'</div><div class="btns"><button class="main" data-act="mk">إنشاء جروب</button></div>'}
+ else{var jn=jget(cur);
+  if(jn){cl='gn';h='<b>هتطلب ضمن جروب '+esc(jn.owner)+'</b><small>صاحب الجروب هيشوف اسمك وطلبك ورقم موبايلك.</small><div class="btns"><button class="alt" data-act="unjoin">إلغاء الانضمام</button></div>'}
+  else{var pg=PUB.filter(function(g){return g.restaurant==r.name&&!g.people.some(function(x){return x.mine})});
+   if(pg.length&&!SOLO[cur]){cl='gn';pg.forEach(function(g){h+='<div class="gnr"><b>'+esc(g.owner)+' بيطلب من هنا دلوقتي</b><small>جروب عام · '+pplTxt(g.people.length)+'</small><div class="note" style="margin:4px 0 0">لو انضميت، '+esc(g.owner)+' هيشوف اسمك وطلبك ورقم موبايلك.</div><div class="btns"><button class="main" data-act="join" data-g="'+g.id+'" data-o="'+esc(g.owner)+'">انضم للجروب</button><button class="alt" data-act="solo">اطلب لوحدي</button></div></div>'})}
+   else{h='<h2>أنت أول واحد بيطلب من هنا</h2><div class="note" style="margin:0 0 6px">تحب غيرك يطلب معاك؟ اختار نوع الجروب:</div>'+seg(GN[cur]||'public',SEG)+'<div class="note">'+gdesc(GN[cur]||'public')+'</div>'}}}
+ b.className=h?cl:'card hide';b.innerHTML=h}
+$('gbox').addEventListener('click',function(e){
+ var t=e.target.closest('[data-ty]');if(t){var p=pendingOf(cur);if(p&&!p.g)GCH[cur]=t.dataset.ty;else GN[cur]=t.dataset.ty;gbox();return}
+ var a=e.target.closest('[data-act]');if(!a)return;var k=a.dataset.act;
+ if(k=='join'){jset(cur,{id:a.dataset.g,owner:a.dataset.o});gbox()}
+ else if(k=='solo'){SOLO[cur]=1;gbox()}
+ else if(k=='unjoin'){jset(cur,null);gbox()}
+ else if(k=='open')gsheet(a.dataset.g);
+ else if(k=='mk'){a.disabled=true;gpost({a:'gcreate',restaurant:R[cur].name,type:GCH[cur]||'public'}).then(function(d){if(!d||!d.ok)throw 0;return loadOrders(false)}).then(function(){var p=pendingOf(cur);refresh();if(p&&p.g)gsheet(p.g)}).catch(function(){a.disabled=false;status('تعذّر إنشاء الجروب، جرّب مرة أخرى.',true)})}
+});
+function gdone(){return}
+function gsheet(id){GSI=id;$('md').classList.add('show');$('sh').innerHTML='<div class="note">جارٍ التحميل...</div>';gdraw(id);clearInterval(GST);GST=setInterval(function(){if(!$('md').classList.contains('show')||GSI!=id){clearInterval(GST);return}if(!document.hidden&&GV[id]&&GV[id].status=='open')gdraw(id)},8000)}
+function gdraw(id){gview(id).then(function(d){
+ if(GSI!=id||!$('md').classList.contains('show'))return;
+ if(!d||!d.ok){$('sh').innerHTML='<h3>الجروب غير متاح</h3><div class="note">الجروب غير موجود أو انتهى.</div><div class="btns"><button class="alt" data-a="close">إغلاق</button></div>';return}
+ var o=d.status=='open',h='<h3>جروب '+esc(d.restaurant)+'</h3><div class="note" style="margin:0 0 8px">'+(d.isOwner?'أنت صاحب الجروب':'صاحب الجروب: '+esc(d.owner))+' · '+gtype(d.type)+' · '+(o?'ينتهي الساعة '+fmtT(d.exp):d.status=='completed'?'تم إتمام الجروب':d.status=='cancelled'?'تم إلغاء الجروب':d.status=='ended'?'انتهت كل الطلبات':'انتهى الوقت')+'</div>';
+ if(d.status=='completed'&&d.isOwner){h+='<div id="gimgw" class="note">جارٍ تجهيز الصورة...</div>';$('sh').innerHTML=h;gimg(d);return}
+ if(d.isOwner&&o){h+='<div class="card"><h2>نوع الجروب</h2>'+seg(d.type,SEG)+'<div class="note">'+gdesc(d.type)+'</div><div class="link">'+glink(d.id)+'</div><div class="btns"><button class="main" data-a="copy">نسخ اللينك</button><button class="alt" data-a="share">مشاركة</button></div></div>'}
+ if(d.members){h+='<div class="card"><h2>الطلبات ('+d.members.length+')</h2>'+d.members.map(function(m){return '<div class="mem"><div>'+esc(d.isOwner?m.full:m.name)+(m.mine?' <span class="me2">أنت</span>':'')+'<small>'+m.count+' صنف · '+m.total+' جنيه</small></div><span class="tag'+(m.st=='p'?'':' o')+'">'+(m.st=='p'?'قيد الطلب':'استُلم')+'</span></div>'}).join('')+'</div>'}
+ else h+='<div class="note">'+pplTxt(d.n)+' في الجروب.</div>';
+ h+=d.isOwner?'<div class="priv">رقم موبايل كل واحد هيظهر لك في الصورة النهائية فقط، والمنضمين بيتم تنبيههم بكده قبل ما ينضموا.</div>':'<div class="priv">صاحب الجروب '+esc(d.owner)+' هيشوف اسمك وطلبك ورقم موبايلك.</div>';
+ h+='<div class="btns">'+(d.isOwner&&o?'<button class="main" data-a="done">إتمام الطلبات</button><button class="alt" data-a="cancel">إلغاء الجروب</button>':'<button class="alt" data-a="close">إغلاق</button>')+'</div>';
+ $('sh').innerHTML=h})}
+$('sh').addEventListener('click',function(e){
+ var t=e.target.closest('[data-ty]');if(t&&GSI){gpost({a:'gset',g:GSI,type:t.dataset.ty}).then(function(){return gdraw(GSI)});return}
+ var a=e.target.closest('[data-a]');if(!a)return;var k=a.dataset.a,id=GSI;
+ if(k=='close')$('md').classList.remove('show');
+ else if(k=='copy'||k=='share'){var u=glink(id),v=GV[id];
+  if(k=='share'&&navigator.share){navigator.share({title:'جروب '+v.restaurant,text:'انضم لطلب جماعي من '+v.restaurant,url:u}).catch(function(){});return}
+  var done=function(){a.textContent='تم النسخ'};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(u).then(done,function(){prompt('انسخ اللينك',u)});else prompt('انسخ اللينك',u)}
+ else if(k=='done'){if(!confirm('إتمام الطلبات؟ لن ينضم أحد بعد ذلك.'))return;a.disabled=true;gpost({a:'gcomplete',g:id}).then(function(d){if(!d||!d.ok)throw 0;gdraw(id);loadOrders(false).then(refresh)}).catch(function(){a.disabled=false})}
+ else if(k=='cancel'){if(!confirm('إلغاء الجروب؟ الطلبات نفسها تفضل زي ما هي.'))return;a.disabled=true;gpost({a:'gcancel',g:id}).then(function(d){if(!d||!d.ok)throw 0;gdraw(id);loadOrders(false).then(refresh)}).catch(function(){a.disabled=false})}
+ else if(k=='save'){var l=document.createElement('a');l.href=window.__gimg;l.download='group-order.png';document.body.appendChild(l);l.click();l.remove()}
+ else if(k=='sharei'){fetch(window.__gimg).then(function(r){return r.blob()}).then(function(bl){var f=new File([bl],'group-order.png',{type:'image/png'});navigator.share({files:[f]}).catch(function(){})})}
+});
+function gimg(d){
+ var W=1080,pd=48,ff='"Noto Naskh Arabic","Noto Sans Arabic",Tahoma,Arial,sans-serif',c=document.createElement('canvas'),x=c.getContext('2d');
+ function wrap(t,w,f){x.font=f;var ws=t.split(' '),ln=[],cu='';ws.forEach(function(s){var tt=cu?cu+' '+s:s;if(x.measureText(tt).width>w&&cu){ln.push(cu);cu=s}else cu=tt});if(cu)ln.push(cu);return ln}
+ var fi='28px '+ff,M=d.members.map(function(m){var tx=(m.items||[]).map(function(i){return i.n+(i.q>1?' × '+i.q:'')}).join('، ');return{m:m,ln:wrap(tx,W-2*pd,fi)}}),tot=0;
+ var H=190;M.forEach(function(o){H+=70+o.ln.length*42+48+22;tot+=o.m.total});H+=110;
+ c.width=W;c.height=H;x.direction='rtl';x.fillStyle='#fffaf0';x.fillRect(0,0,W,H);x.fillStyle='#5b3a29';x.fillRect(0,0,W,14);
+ x.textBaseline='alphabetic';x.textAlign='center';x.fillStyle='#5b3a29';x.font='bold 46px '+ff;x.fillText(d.restaurant+' · طلب جماعي',W/2,86);
+ x.font='26px '+ff;x.fillStyle='#8a7766';var dt=new Date().toLocaleDateString('en-GB',{timeZone:'Africa/Cairo'});x.fillText(dt+' · '+pplTxt(M.length),W/2,130);
+ var y=170;
+ M.forEach(function(o){x.strokeStyle='#e3d6bd';x.lineWidth=2;x.beginPath();x.moveTo(pd,y);x.lineTo(W-pd,y);x.stroke();y+=52;
+  x.textAlign='right';x.direction='rtl';x.fillStyle='#5b3a29';x.font='bold 34px '+ff;x.fillText(o.m.full||o.m.name,W-pd,y);
+  x.textAlign='left';x.direction='ltr';x.fillStyle='#4d6844';x.font='bold 32px Arial,sans-serif';x.fillText(o.m.phone||'',pd,y);
+  x.direction='rtl';x.textAlign='right';x.fillStyle='#6d5546';x.font=fi;y+=14;o.ln.forEach(function(l){y+=42;x.fillText(l,W-pd,y)});
+  y+=40;x.fillStyle='#9a6a2c';x.font='bold 28px '+ff;x.fillText(o.m.total+' جنيه',W-pd,y);y+=22});
+ x.strokeStyle='#5b3a29';x.lineWidth=4;x.beginPath();x.moveTo(pd,y);x.lineTo(W-pd,y);x.stroke();y+=62;
+ x.textAlign='right';x.fillStyle='#5b3a29';x.font='bold 38px '+ff;x.fillText('الإجمالي',W-pd,y);x.textAlign='left';x.direction='ltr';x.fillText(tot+' جنيه',pd,y);
+ window.__gimg=c.toDataURL('image/png');
+ var w=$('gimgw');if(!w)return;
+ w.outerHTML='<img src="'+window.__gimg+'" alt="" style="width:100%;border:1px solid var(--line);border-radius:10px"><div class="btns"><button class="main" data-a="save">حفظ الصورة</button>'+(navigator.canShare?'<button class="alt" data-a="sharei">مشاركة</button>':'')+'</div><div class="note">لو الحفظ ما اشتغلش، اضغط مطولًا على الصورة.</div>'}
+function drawGroups(G){var n=0,h='';G=(G||[]).filter(function(g){return g.id});
+  G.forEach(function(g){n++;var mine=g.people.some(function(p){return p.mine}),rid=Object.keys(R).filter(function(k){return R[k].name==g.restaurant})[0],rr=rid?R[rid]:null;
+   h+='<div class="gg"><div class="ggh"><div class="gt"><div class="ic im"><img src="'+(rr&&rr.logo||'/tatlob-eh/assets/default-restaurant.svg')+'" alt=""></div><div><b>'+esc(g.restaurant)+'</b><small>جروب '+esc(g.owner)+' · '+pplTxt(g.people.length)+'</small></div></div>'+(rid?'<button class="gj" data-gid="'+g.id+'" data-r="'+rid+'" data-o="'+esc(g.owner)+'">'+(mine?'جروبي':'انضم')+'</button>':'')+'</div>';
    g.people.forEach(function(p){h+='<div class="gr">'+esc(p.name)+(p.mine?'<span class="me2">أنت</span>':'')+'</div>'});h+='</div>'});
-  $('gl').innerHTML=h||'<div class="note">لا توجد طلبات الآن.</div>';
+  $('gl').innerHTML=h||'<div class="note">لا توجد جروبات عامة مفتوحة الآن.</div>';
   $('gc').textContent=n;$('gc').classList.toggle('hide',!n)}
+function gopen(o){$('gp').classList.toggle('show',o);$('ov').classList.toggle('show',o);if(o)loadGroups(true)}
 function loadGroups(show,quiet){
  var u=API+'?group=1&phone='+encodeURIComponent(phone()),got=false;
- if(!quiet)try{var c=JSON.parse(ls('rest.grp')||'null');if(c&&c.length){drawGroups(c);got=true}}catch(e){}
+ if(!quiet)try{var c=JSON.parse(ls('rest.grp')||'null');if(c&&c.length&&c[0].id){drawGroups(c);got=true}}catch(e){}
  if(show&&!got&&!quiet)$('gl').innerHTML='<div class="note">جارٍ التحميل...</div>';
  var ctl=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ctl)ctl.abort()},15000);
  return fetch(u,ctl?{signal:ctl.signal}:{}).then(function(r){return r.json()}).then(function(d){
-  clearTimeout(tm);if(!d||!d.ok)throw 0;var G=d.groups||[],j=JSON.stringify(G);ls('rest.grp',j);if(j!==window.__gj){window.__gj=j;drawGroups(G)}}).catch(function(){clearTimeout(tm);if(show&&!got)$('gl').innerHTML='<div class="note">تعذّر التحميل. أعد المحاولة بعد قليل.</div>'})}
+  clearTimeout(tm);if(!d||!d.ok)throw 0;var G=d.groups||[],j=JSON.stringify(G);ls('rest.grp',j);PUB=G.filter(function(g){return g.id});if(j!==window.__gj){window.__gj=j;drawGroups(G);try{if(cur)gbox()}catch(e){}}}).catch(function(){clearTimeout(tm);if(show&&!got)$('gl').innerHTML='<div class="note">تعذّر التحميل. أعد المحاولة بعد قليل.</div>'})}
 $('gb').onclick=function(){gopen(true)};$('gx').onclick=function(){gopen(false)};
 $('ov').addEventListener('click',function(){gopen(false)});
-$('gl').addEventListener('click',function(e){var b=e.target.closest('[data-g]');if(b){gopen(false);ident();go('rest',b.dataset.g)}});
+$('gl').addEventListener('click',function(e){var b=e.target.closest('[data-gid]');if(b){gopen(false);ident();if(!b.textContent.trim().indexOf('انضم'))jset(b.dataset.r,{id:b.dataset.gid,owner:b.dataset.o});go('rest',b.dataset.r)}});
 loadGroups(false);
-var gBusy=false;function gPoll(){if(document.hidden)return;if(cur&&editId&&!$('v-rest').classList.contains('hide'))loadOrders(false).then(reconcile);if(gBusy)return;gBusy=true;loadGroups(false,true).then(function(){gBusy=false},function(){gBusy=false})}
+var gBusy=false;function gPoll(){if(document.hidden)return;if(cur&&editId&&!$('v-rest').classList.contains('hide'))loadOrders(false).then(reconcile);if(cur&&!$('v-rest').classList.contains('hide')){var p=pendingOf(cur);if(p&&p.g)gview(p.g).then(function(){gbox()})}if(gBusy)return;gBusy=true;loadGroups(false,true).then(function(){gBusy=false},function(){gBusy=false})}
 setInterval(gPoll,5000);document.addEventListener('visibilitychange',function(){if(!document.hidden)gPoll()});
 
 $('pnl').onclick=function(){$('mb').click();document.querySelectorAll('.mi').forEach(function(x){x.classList.remove('open')});$('mi2').classList.add('open');setTimeout(function(){var e=$('sgt');if(e){e.scrollIntoView({block:'center'});e.focus()}},350)};
