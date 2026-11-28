@@ -190,9 +190,10 @@ body.tlk{overflow:hidden}
 </div>
 </main>
 <div class="ov" id="ov"></div>
-<aside class="dr gp" id="gp"><div class="dh"><svg><use href="#lgo"/></svg>الطلبات الجماعية<span class="x" id="gx">×</span></div><div class="db"><div class="sb">جروبات عامة بتطلب دلوقتي</div><div id="gl"></div></div></aside>
+<aside class="dr gp" id="gp"><div class="dh"><svg><use href="#lgo"/></svg><span id="gt">الطلبات الجماعية</span><span class="x" id="gx">×</span></div><div class="db"><div class="sb" id="gs">جروبات عامة بتطلب دلوقتي</div><div id="gl"></div></div></aside>
 <aside class="dr" id="dr"><div class="dh"><svg id="dlg" style="cursor:pointer"><use href="#lgo"/></svg>تطلب إيه<span class="x" id="dx">×</span></div><div class="db">
   <div class="mi"><div class="mh" id="dl1"><span class="ico"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg></span><span>طلباتي</span></div></div>
+  <div class="mi"><div class="mh" id="dl4"><span class="ico"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.8 0 4.5 1.9 4.5 5"/></svg></span><span>جروباتي</span><span class="tag" id="dl4n" style="display:none;margin-inline-start:auto"></span></div></div>
   <div class="mi"><div class="mh" id="dl2"><span class="ico"><svg viewBox="0 0 24 24"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 21V3c-2.5 1-3.5 4-3.5 7 0 2 1 3 3.5 3"/></svg></span><span>المطاعم</span></div></div>
   <div class="mi" id="mi1"><div class="mh"><span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></span><span>بياناتك</span><span class="ar">‹</span></div><div class="mp">
    <label for="nm">الاسم</label><input id="nm" type="text" autocomplete="name"><div class="ferr" id="nme"></div>
@@ -431,7 +432,7 @@ function dopen(o){$('dr').classList.toggle('show',o);$('ov').classList.toggle('s
 $('mb').onclick=function(){dopen(true)};$('dx').onclick=$('ov').onclick=function(){dopen(false)};
 document.querySelectorAll('.mi .mp').forEach(function(p){p.previousElementSibling.onclick=function(){var d=p.parentNode,o=d.classList.contains('open');document.querySelectorAll('.mi').forEach(function(x){x.classList.remove('open')});if(!o)d.classList.add('open')}});
 $('dlg').onclick=function(){dopen(false);go('home')};
-$('dl1').onclick=function(){dopen(false);go('orders')};$('dl2').onclick=function(){dopen(false);go('home')};
+$('dl1').onclick=function(){dopen(false);go('orders')};$('dl4').onclick=function(){dopen(false);MYG=1;gopen(true)};$('dl2').onclick=function(){dopen(false);go('home')};
 $('dsave').onclick=function(){var s=$('dst');var bn=!VN($('nm').value),bp=!VP(phone());s.className='status';ferr('nme',bn);ferr('phe',bp);if(bn||bp)return;$('ph').value=phone();ident();s.textContent='تم الحفظ.';s.className='status show';setTimeout(function(){dopen(false);s.className='status'},700);loadedFor='';if(!$('v-orders').classList.contains('hide'))go('orders')};
 
 /* ---------- real groups ---------- */
@@ -542,17 +543,20 @@ function gimg(d){
  var w=$('gimgw');if(!w)return;
  w.outerHTML='<img src="'+window.__gimg+'" alt="" style="width:100%;border:1px solid var(--line);border-radius:10px"><div class="btns"><button class="main" data-a="save">حفظ الصورة</button>'+(navigator.canShare?'<button class="alt" data-a="sharei">مشاركة</button>':'')+'</div><div class="note">لو الحفظ ما اشتغلش، اضغط مطولًا على الصورة.</div>'}
 var LKS='<svg width="14" height="14" viewBox="0 0 24 24" fill="#9a6a2c" aria-label="بطلب"><path d="M7 10V8a5 5 0 0110 0v2h1a1 1 0 011 1v9a1 1 0 01-1 1H6a1 1 0 01-1-1v-9a1 1 0 011-1zm2 0h6V8a3 3 0 00-6 0z"/></svg>';
-function drawGroups(G){var n=0,h='';window.__G=G=(G||[]).filter(function(g){return g.id});
+var MYG=0;function isMine(g){return g.mine||(g.people||[]).some(function(q){return q.mine})}
+function mygCount(){var a=(window.__G||[]).filter(function(g){return g.id&&isMine(g)}),c=a.length,e=$('dl4n');if(e){e.textContent=c;e.style.display=c?'':'none'}}
+function drawGroups(G){var n=0,h='';window.__G=G=(G||[]).filter(function(g){return g.id});mygCount();var FULL=G;
+  if(MYG){$('gt').textContent='جروباتي';var m=G.filter(isMine);$('gs').textContent=m.length?('عدد جروباتك: '+m.length):'';G=m}else{$('gt').textContent='الطلبات الجماعية';$('gs').textContent='جروبات عامة يجري الطلب منها الآن'}
   var inRest=cur&&!$('v-rest').classList.contains('hide'),p=inRest?pendingOf(cur):null;
-  if(inRest&&!(p&&p.g)&&!jget(cur))h+='<div class="pc st" data-start="1"><div class="t"><b>'+(p?'حوّل طلبك لجروب':'ابدأ جروب جديد')+'</b></div><span class="gj">+</span></div>';
+  if(!MYG&&inRest&&!(p&&p.g)&&!jget(cur))h+='<div class="pc st" data-start="1"><div class="t"><b>'+(p?'حوّل طلبك لجروب':'ابدأ جروب جديد')+'</b></div><span class="gj">+</span></div>';
   G.sort(function(a,b){var x=inRest&&a.restaurant==R[cur].name?0:1,y=inRest&&b.restaurant==R[cur].name?0:1;return x-y});
   G.forEach(function(g){if(!g.done)n++;var mine=g.mine||g.people.some(function(q){return q.mine}),rid=Object.keys(R).filter(function(k){return R[k].name==g.restaurant})[0],rq=g.mode=='request',bt,cl='gj',dis='';
    if(g.done){h+='<div class="pc"><div class="t"><b>'+esc(g.name)+'</b><small>'+esc(g.restaurant)+' · '+esc(g.owner)+' · '+pplTxt(g.people.length)+'</small></div><span class="dn">اكتمل الطلب</span>'+(mine?'<button class="gj" data-view="'+g.id+'">عرض</button>':'')+'</div>';return}
    if(mine)bt='';else if(!rq||g.req=='approved')bt='انضمام';else if(g.req=='pending'){bt='قيد المراجعة';cl+=' w'}else if(g.req=='declined'){bt='مرفوض';cl+=' w';dis=' disabled'}else bt='انضمام';
    h+='<div class="pc"><div class="t"><b>'+esc(g.name)+'</b><small>'+esc(g.restaurant)+' · '+esc(g.owner)+' · '+pplTxt(g.people.length)+'</small></div>'+(rq&&!mine&&g.req!='approved'?LKS:'')+(mine?'<div class="bb"><button class="out" data-leave="'+g.id+'" data-r="'+(rid||'')+'" data-n="'+esc(g.name)+'" data-own="'+(g.mine?1:0)+'" data-nx="'+esc(((g.people.filter(function(q){return !q.mine})[0])||{}).name||'')+'">خروج</button><button class="gj" data-view="'+g.id+'">عرض</button></div>':'')+(!mine&&rid?'<button class="'+cl+'"'+dis+' data-gid="'+g.id+'" data-r="'+rid+'" data-o="'+esc(g.owner)+'" data-n="'+esc(g.name)+'" data-m="'+g.mode+'" data-q="'+(g.req||'')+'" data-mine="'+(mine?1:0)+'">'+bt+'</button>':'')+'</div>'});
-  $('gl').innerHTML=h||'<div class="note">لا توجد جروبات عامة الآن.</div>';
-  var cnt=n;$('gc').textContent=cnt;$('gc').classList.toggle('hide',!cnt)}
-function gopen(o){$('gp').classList.toggle('show',o);$('ov').classList.toggle('show',o);if(o){drawGroups(window.__G||[]);loadGroups(true)}}
+  $('gl').innerHTML=h||'<div class="note">'+(MYG?'لا توجد لديك جروبات بعد.':'لا توجد جروبات عامة الآن.')+'</div>';
+  var cnt=FULL.filter(function(g){return !g.done}).length;$('gc').textContent=cnt;$('gc').classList.toggle('hide',!cnt)}
+function gopen(o){if(!o)MYG=0;$('gp').classList.toggle('show',o);$('ov').classList.toggle('show',o);if(o){drawGroups(window.__G||[]);loadGroups(true)}}
 function loadGroups(show,quiet){
  var u=API+'?group=1&phone='+encodeURIComponent(phone()),got=!!window.__G;
  if(!got&&!quiet)try{var c=JSON.parse(ls('rest.grp')||'null');if(c&&c.t&&Array.isArray(c.g)){window.__G=c.g;PUB=c.g;drawGroups(c.g);got=true}}catch(e){}
@@ -561,7 +565,7 @@ function loadGroups(show,quiet){
  return fetch(u,ctl?{signal:ctl.signal}:{}).then(function(r){return r.json()}).then(function(d){
   clearTimeout(tm);if(!d||!d.ok)throw 0;var G=(d.groups||[]).filter(function(g){return g.id}),j=JSON.stringify(G);ls('rest.grp',JSON.stringify({t:Date.now(),g:G}));PUB=G;
   if(j!==window.__gj||show){window.__gj=j;drawGroups(G);try{if(cur)gbox()}catch(e){}}}).catch(function(){clearTimeout(tm);if(show&&!window.__G)$('gl').innerHTML='<div class="note">تعذّر التحميل. أعد المحاولة بعد قليل.</div>'})}
-$('gb').onclick=function(){if($('md').classList.contains('show')){$('md').classList.remove('show');GSI=null;gopen(false);go('home');return}gopen(true)};$('gx').onclick=function(){gopen(false)};
+$('gb').onclick=function(){if($('md').classList.contains('show')){$('md').classList.remove('show');GSI=null;gopen(false);go('home');return}MYG=0;gopen(true)};$('gx').onclick=function(){gopen(false)};
 $('ov').addEventListener('click',function(){gopen(false)});
 $('gl').addEventListener('click',function(e){
  if(e.target.closest('[data-start]')){startSheet();return}
