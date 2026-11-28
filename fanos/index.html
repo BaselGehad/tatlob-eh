@@ -100,6 +100,8 @@ button.dng{background:var(--card);color:var(--err);border:1px solid var(--line);
 .modal.show{display:flex}
 .sheet{background:var(--card);width:100%;max-width:640px;max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
 .sheet h3{margin:0 0 6px}
+.gap{width:100%;margin-top:10px}.gap:disabled{opacity:.45}
+.sx{position:sticky;top:0;float:left;width:34px;height:34px;border-radius:10px;border:0;background:#efe4cf;color:#5a3a24;font-size:22px;line-height:1;cursor:pointer;margin:0 8px 0 0;z-index:2}
 .gn{background:var(--warm);border:1px solid #e6cfa8;border-radius:14px;padding:12px;margin:10px 0}.gn b{color:var(--warmt)}.gn small{display:block;color:var(--warmt);font-size:13px}.gnr+.gnr{border-top:1px dashed #e6cfa8;margin-top:10px;padding-top:10px}
 .pc .bb{display:flex;gap:6px;flex:none}.pc .out{background:none;border:1px solid #c9a79f;color:#9b3b2e;border-radius:10px;padding:5px 10px;font:inherit;font-weight:700;font-size:13px;cursor:pointer}.dng{flex:1;background:#9b3b2e;color:#fff;border:0;border-radius:14px;padding:13px;font:inherit;font-weight:700;font-size:16px;cursor:pointer}
 .gh{display:flex;align-items:center;gap:6px;margin:6px 4px 0;font-size:12.5px;color:var(--muted)}.gh span{cursor:pointer}.gh .gd{width:7px;height:7px;border-radius:50%;background:var(--g);flex:none;cursor:default}.gh button{margin-inline-start:auto;border:0;background:none;color:var(--g);font:inherit;font-weight:700;font-size:13px;padding:2px 6px;cursor:pointer}
@@ -461,26 +463,30 @@ function jsheet(o){window.__J=o;var h='',nm=esc(o.name),rq=o.mode=='request';
  else h='<h3>الانضمام لـ'+nm+'</h3><div class="note">رقمك هيظهر لصاحب الجروب.</div><div class="btns"><button class="main" data-a="jconf">تأكيد الانضمام</button><button class="alt" data-a="close">إلغاء</button></div>';
  $('sh').innerHTML=h;$('md').classList.add('show');GSI=null}
 function gdone(){return}
-function gsheet(id){GSI=id;$('md').classList.add('show');$('sh').innerHTML='<div class="note">جارٍ التحميل...</div>';gdraw(id);clearInterval(GST);GST=setInterval(function(){if(!$('md').classList.contains('show')||GSI!=id){clearInterval(GST);return}if(!document.hidden&&GV[id]&&GV[id].status=='open')gdraw(id)},8000)}
-function gdraw(id){gview(id).then(function(d){
+function gsheet(id){GSI=id;GD=null;$('md').classList.add('show');$('sh').innerHTML='<div class="note">جارٍ التحميل...</div>';gdraw(id);clearInterval(GST);GST=setInterval(function(){if(!$('md').classList.contains('show')||GSI!=id){clearInterval(GST);return}if(!document.hidden&&GV[id]&&GV[id].status=='open'&&!(GD&&GD.id==id&&GD.dirty))gdraw(id)},8000)}
+function gdraw(id){gview(id).then(function(d){if(GSI!=id)return;grender(d)})}
+var GD=null;
+function gdraft(d){if(!GD||GD.id!=d.id||!GD.dirty)GD={id:d.id,name:d.name,type:d.type,mode:d.mode,dirty:0};return GD}
+function grender(d){var id=GSI;
  if(GSI!=id||!$('md').classList.contains('show'))return;
  if(!d||!d.ok){$('sh').innerHTML='<h3>الجروب غير متاح</h3><div class="note">الجروب غير موجود أو انتهى.</div><div class="btns"><button class="alt" data-a="close">إغلاق</button></div>';return}
- var o=d.status=='open',h='<h3>'+esc(d.name)+'</h3><div class="note" style="margin:0 0 8px">'+esc(d.restaurant)+' · '+(d.isOwner?'أنت صاحب الجروب':'صاحب الجروب: '+esc(d.owner))+' · '+(o?'':d.status=='completed'?'تم إتمام الجروب':d.status=='cancelled'?'تم إلغاء الجروب':d.status=='ended'?'انتهت كل الطلبات':'انتهى الوقت')+'</div>';
+ var o=d.status=='open',h='<button class="sx" data-a="close" aria-label="إغلاق">×</button><h3>'+esc(d.name)+'</h3><div class="note" style="margin:0 0 8px">'+esc(d.restaurant)+' · '+(d.isOwner?'أنت صاحب الجروب':'صاحب الجروب: '+esc(d.owner))+' · '+(o?'':d.status=='completed'?'تم إتمام الجروب':d.status=='cancelled'?'تم إلغاء الجروب':d.status=='ended'?'انتهت كل الطلبات':'انتهى الوقت')+'</div>';
  if(d.status=='completed'&&d.isOwner){h+='<div id="gimgw" class="note">جارٍ تجهيز الصورة...</div>';$('sh').innerHTML=h;gimg(d);return}
  if(d.isOwner&&o){if(d.requests&&d.requests.length)h+='<div class="card"><h2>طلبات الانضمام ('+d.requests.length+')</h2>'+d.requests.map(function(q){return '<div class="rq"><div>'+esc(q.name)+'</div><div class="rb"><button class="ap" data-a="gapp" data-rid="'+q.rid+'">قبول</button><button class="dc" data-a="gdec" data-rid="'+q.rid+'">رفض</button></div></div>'}).join('')+'</div>';
- if(d.isOwner&&o)h+='<div class="card"><h2>الجروب</h2><input id="gnn" class="nmf" maxlength="40" value="'+esc(d.name)+'" aria-label="اسم الجروب">'+seg(d.type,SEG)+(d.type=='public'?'<div class="seg sm2">'+[['open','انضمام مفتوح'],['request','انضمام بطلب']].map(function(x){return '<div data-gm="'+x[0]+'"'+(d.mode==x[0]?' class="on"':'')+'>'+x[1]+'</div>'}).join('')+'</div>':'')+'<div class="link">'+glink(d.id)+'</div><div class="btns"><button class="main" data-a="copy">نسخ اللينك</button><button class="alt" data-a="share">مشاركة</button></div></div>'}
+ if(d.isOwner&&o){var D=gdraft(d);h+='<div class="card"><h2>الجروب</h2><input id="gnn" class="nmf" maxlength="40" value="'+esc(D.name)+'" aria-label="اسم الجروب">'+seg(D.type,SEG)+(D.type=='public'?'<div class="seg sm2">'+[['open','انضمام مفتوح'],['request','انضمام بطلب']].map(function(x){return '<div data-gm="'+x[0]+'"'+(D.mode==x[0]?' class="on"':'')+'>'+x[1]+'</div>'}).join('')+'</div>':'')+'<button class="main gap" data-a="gapply"'+(D.dirty?'':' disabled')+'>تطبيق التغيير</button><div class="link">'+glink(d.id)+'</div><div class="btns"><button class="main" data-a="copy">نسخ اللينك</button><button class="alt" data-a="share">مشاركة</button></div></div>'}}
  if(d.members){h+='<div class="card"><h2>الطلبات ('+d.members.length+')</h2>'+d.members.map(function(m){return '<div class="mem"><div>'+esc(d.isOwner?m.full:m.name)+(m.mine?' <span class="me2">أنت</span>':'')+'<small>'+m.count+' صنف · '+m.total+' جنيه</small></div><span class="tag'+(m.st=='p'?'':' o')+'">'+(m.st=='p'?'قيد الطلب':'استُلم')+'</span></div>'}).join('')+'</div>'}
  else h+='<div class="note">'+pplTxt(d.n)+' في الجروب.</div>';
  h+='<div class="btns">'+(d.isOwner&&o?'<button class="main" data-a="done">إتمام الطلبات</button><button class="alt" data-a="cancel">إلغاء الجروب</button>':'<button class="alt" data-a="close">إغلاق</button>')+'</div>';
- $('sh').innerHTML=h})}
-$('sh').addEventListener('change',function(e){if(e.target.id=='gnn'&&GSI){var v=e.target.value.trim().slice(0,40);if(v)gpost({a:'gset',g:GSI,gname:v}).then(function(){return gdraw(GSI)})}});
+ $('sh').innerHTML=h}
+$('sh').addEventListener('input',function(e){if(e.target.id=='gnn'&&GD&&GD.id==GSI){GD.name=e.target.value.slice(0,40);GD.dirty=1;var b=$('sh').querySelector('.gap');if(b)b.disabled=false}});
 $('sh').addEventListener('click',function(e){
- var t=e.target.closest('[data-ty]');if(t&&GSI){gpost({a:'gset',g:GSI,type:t.dataset.ty}).then(function(){return gdraw(GSI)});return}
- var gm=e.target.closest('[data-gm]');if(gm&&GSI){gpost({a:'gset',g:GSI,gmode:gm.dataset.gm}).then(function(){return gdraw(GSI)});return}
+ var t=e.target.closest('[data-ty]');if(t&&GSI&&GD&&GD.id==GSI){GD.type=t.dataset.ty;GD.dirty=1;grender(GV[GSI]);return}
+ var gm=e.target.closest('[data-gm]');if(gm&&GSI&&GD&&GD.id==GSI){GD.mode=gm.dataset.gm;GD.dirty=1;grender(GV[GSI]);return}
  var ct=e.target.closest('[data-ct]');if(ct&&window.__C){window.__C.type=ct.dataset.ct;cdraw();return}
  var cm=e.target.closest('[data-cm]');if(cm&&window.__C){window.__C.mode=cm.dataset.cm;cdraw();return}
  var a=e.target.closest('[data-a]');if(!a)return;var k=a.dataset.a,id=GSI;
- if(k=='close')$('md').classList.remove('show');
+ if(k=='close'){$('md').classList.remove('show');GD=null}
+ else if(k=='gapply'&&GD&&GD.id==id){var Q=GD;a.disabled=true;a.textContent='جارٍ الحفظ...';gpost({a:'gset',g:id,gname:(Q.name||'').trim().slice(0,40)||GV[id].name,type:Q.type,gmode:Q.mode}).then(function(d){if(!d||!d.ok)throw 0;GD=null;return gdraw(id)}).then(function(){loadGroups(false,true)}).catch(function(){a.disabled=false;a.textContent='تطبيق التغيير'})}
  else if(k=='cstart'){var C=window.__C,nm=$('gnm').value.trim().slice(0,40)||defName(),md=C.type=='public'?C.mode:'open',p=pendingOf(cur);
   if(p&&!p.g){a.disabled=true;gpost({a:'gcreate',restaurant:R[cur].name,type:C.type,gname:nm,gmode:md}).then(function(d){if(!d||!d.ok)throw 0;return loadOrders(false)}).then(function(){var p2=pendingOf(cur);refresh();if(p2&&p2.g)gsheet(p2.g);else $('md').classList.remove('show')}).catch(function(){a.disabled=false;status('تعذّر إنشاء الجروب، جرّب مرة أخرى.',true)})}
   else{GN[cur]={name:nm,type:C.type,mode:md};$('md').classList.remove('show');gbox()}}
@@ -536,7 +542,7 @@ function loadGroups(show,quiet){
  return fetch(u,ctl?{signal:ctl.signal}:{}).then(function(r){return r.json()}).then(function(d){
   clearTimeout(tm);if(!d||!d.ok)throw 0;var G=(d.groups||[]).filter(function(g){return g.id}),j=JSON.stringify(G);ls('rest.grp',JSON.stringify({t:Date.now(),g:G}));PUB=G;
   if(j!==window.__gj||show){window.__gj=j;drawGroups(G);try{if(cur)gbox()}catch(e){}}}).catch(function(){clearTimeout(tm);if(show&&!window.__G)$('gl').innerHTML='<div class="note">تعذّر التحميل. أعد المحاولة بعد قليل.</div>'})}
-$('gb').onclick=function(){gopen(true)};$('gx').onclick=function(){gopen(false)};
+$('gb').onclick=function(){if($('md').classList.contains('show')){$('md').classList.remove('show');GSI=null;gopen(false);go('home');return}gopen(true)};$('gx').onclick=function(){gopen(false)};
 $('ov').addEventListener('click',function(){gopen(false)});
 $('gl').addEventListener('click',function(e){
  if(e.target.closest('[data-start]')){startSheet();return}
