@@ -68,7 +68,9 @@ tatlob-eh/
 ├── index.html                  # الصفحة الرئيسية (كل المطاعم)
 ├── assets/
 │   ├── app.css                 # كل الأنماط (كانت <style> داخل index.html)
-│   ├── app.js                  # كل الجافاسكربت (كان <script> داخل index.html)
+│   ├── data.js                 # بيانات المطاعم: API و OPEN وقائمة RESTS
+│   ├── app.js                  # منطق التطبيق (كان <script> داخل index.html،
+│                               # يُحمَّل بعد data.js)
 │   ├── *-logo.svg              # شعارات المطاعم
 │   └── default-restaurant.svg  # شعار افتراضي
 ├── bumble/  fanos/  freekeh/  groppi/  naboli/  salsa/  sayed/  sharqawi/  stika/
@@ -97,7 +99,7 @@ tatlob-eh/
 
 ## ملاحظات للمطوّر
 
-- لا تعدّل الأسعار أو القوائم إلا من مصدرها في `assets/app.js` (المصفوفة `RESTS`)،
+- لا تعدّل الأسعار أو القوائم إلا من مصدرها في `assets/data.js` (المصفوفة `RESTS`)،
   لأنها هي مصدر الحقيقة الوحيد للصفحة الرئيسية.
 - متغير `OPEN` في نسخ المطاعم يحدد المطعم المفتوح مباشرة؛ لا تغيّره يدويًا
   إلا لو بتنقل نسخة لمطعم تاني.
