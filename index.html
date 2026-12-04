@@ -263,7 +263,7 @@ function drawList(){
   n++;
   var soon=!r.menu;
   h+='<div class="card'+(q&&items.length?'':'')+'"><div class="rc'+(soon?' soon':'')+'" '+(soon?'':'data-r="'+r.id+'"')+'>'+'<div class="ic im"><img src="'+(r.logo||'/tatlob-eh/assets/default-restaurant.svg')+'" alt=""></div>'+'<div><h3>'+hl(r.name,nameHit?q:[])+'</h3><p>'+esc(r.sub)+'</p></div><span class="tag'+(soon?' o':'')+'">'+(soon?'قريبًا':r.count+' صنفًا')+'</span></div>';
-  if(q.length&&items.length){h+='<div style="margin-top:8px">';var tot=items.length,ex=EXP[r.id],shown=items;shown.forEach(function(m){var p=m.x.p.filter(function(z){return z!=null});h+='<div class="hi" data-r="'+r.id+'"><span>'+hl(m.x.n,q)+'<small style="color:var(--muted);font-size:12px"> · '+esc(m.c.t)+'</small></span><span>'+(p.length?(p[0]||'')+(p.length>1?'+':''):'—')+'</span></div>'});if(0)h+='<div class="hit" data-m="'+r.id+'" style="margin:6px 0 0;text-align:center;cursor:pointer;color:var(--gt);font-weight:700">'+(ex?'عرض أقل':'+ '+(tot-8)+' أخرى')+'</div>';h+='</div>'}
+  if(q.length&&items.length){h+='<div style="margin-top:8px">';var tot=items.length,ex=EXP[r.id],shown=ex?items:items.slice(0,8);shown.forEach(function(m){var p=m.x.p.filter(function(z){return z!=null});h+='<div class="hi" data-r="'+r.id+'"><span>'+hl(m.x.n,q)+'<small style="color:var(--muted);font-size:12px"> · '+esc(m.c.t)+'</small></span><span>'+(p.length?(p[0]||'')+(p.length>1?'+':''):'—')+'</span></div>'});if(tot>8)h+='<div class="hit" data-m="'+r.id+'" style="margin:6px 0 0;text-align:center;cursor:pointer;color:var(--gt);font-weight:700">'+(ex?'عرض أقل':'+ '+(tot-8)+' أخرى')+'</div>';h+='</div>'}
   h+='</div>';
  });
  if(q.length)h='<div class="hit">'+(n?n+' من المطاعم':'لا توجد نتائج')+' لـ "'+esc(raw)+'"</div>'+h;
