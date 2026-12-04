@@ -351,7 +351,7 @@ $('gob').addEventListener('click',function(){
  if(!VN(name)||!VP(ph)){var bn=!VN(name),bp=!VP(ph);$('mb').click();document.querySelectorAll('.mi').forEach(function(x){x.classList.remove('open')});$('mi1').classList.add('open');ferr('nme',bn);ferr('phe',bp);status(bn&&bp?'الاسم ورقم الهاتف غير صحيحين، صحّحهما من بياناتك.':bn?'الاسم غير صحيح، صحّحه من بياناتك.':'رقم الهاتف غير صحيح، صحّحه من بياناتك.',true);var b=$('bk');window.scrollTo(0,0);return}
  if(!L.length)return;
  var total=0;L.forEach(function(l){total+=l.p*l.q});
- var jn0=editId?null:jget(cur),payload={a:'save',id:editId||'',restaurant:R[cur].name,name:name,phone:ph,total:total,note:'',items:L.map(function(l){return{k:l.k,q:l.q,n:l.name,c:l.cat,p:l.p}})};
+ var jn0=editId?null:jget(cur),payload={a:'save',id:editId||'',restaurant:R[cur].name,name:name,phone:ph,total:total,note:'',items:L.map(function(l){return{k:l.k,q:l.q,n:(l.cat?l.cat+' - ':'')+l.name,c:l.cat,p:l.p}})};
  if(!editId&&!pendingOf(cur)){if(jn0)payload.g=jn0.id;else if(GN[cur]){payload.gnew=GN[cur].type;payload.gname=GN[cur].name;payload.gmode=GN[cur].mode}}
  var b=$('gob'),was=editId;b.disabled=true;b.textContent='جارٍ الحفظ...';
  api('POST',payload).then(function(r){
